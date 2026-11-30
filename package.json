@@ -81,5 +81,8 @@
     "scripts": {
       "prerelease": "git branch --show-current"
     }
+  },
+  "allowScripts": {
+    "@parcel/watcher": true
   }
 }

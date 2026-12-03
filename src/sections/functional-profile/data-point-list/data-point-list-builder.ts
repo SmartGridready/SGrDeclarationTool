@@ -25,6 +25,7 @@ import {
   getSimpleTypeName,
 } from "@/sections/functional-profile/data-point-list/data-type-utils";
 import { buildSimpleDataType, setOptionalXmlField, wrapInArray, setOptionalXmlArray } from "@/utils/builder-utils";
+import { isJsonArray, isJsonElement } from "./data-types/json/json-utils";
 
 /**
  * Builds XML object for dataPointList from FunctionalProfileDataPointList model
@@ -152,15 +153,14 @@ function buildDataType(dataType: DataTypeFunctionalProfile): Record<string, unkn
 function buildEnumDataType(enumMap: EnumMapFunctionalProfile): Record<string, unknown> {
   const enumXml: Record<string, unknown> = {};
 
-  // Add optional hexMask
-  setOptionalXmlField(enumXml, "hexMask", enumMap.hexMask);
-
-  // Add optional enumEntry array
+  // XSD sequence: enumEntry*, hexMask?
   setOptionalXmlArray(
     enumXml,
     "enumEntry",
     enumMap.enumEntry?.map((entry) => buildEnumEntry(entry))
   );
+
+  setOptionalXmlField(enumXml, "hexMask", enumMap.hexMask);
 
   return enumXml;
 }
@@ -214,28 +214,30 @@ function buildBitmapEntry(entry: BitmapEntryFunctionalProfile): Record<string, u
  */
 function buildJsonDataType(jsonOutput: JSonOutputFunctionalProfile): Record<string, unknown> {
   const jsonXml: Record<string, unknown> = {};
-
-  // Add optional items array
-  setOptionalXmlArray(
-    jsonXml,
-    "items",
-    jsonOutput.items?.map((item) => buildJsonItem(item))
-  );
-
+  setJsonItems(jsonXml, jsonOutput.items);
   return jsonXml;
 }
 
 /**
- * Builds XML object for json item (array or element)
+ * Writes the model's `items` list as the XSD choice `(array | elem)*`.
+ *
+ * The xml2js Builder writes children grouped by element name, so `array` and `elem` siblings cannot
+ * be interleaved: elements are written first, then arrays. The XSD allows any order.
  */
-function buildJsonItem(item: JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile): Record<string, unknown> {
-  // Check if it's an array (has name property)
-  if ("name" in item || "items" in item) {
-    return buildJsonArray(item as JSonArrayOutputFunctionalProfile);
-  }
-
-  // Otherwise it's an element (has key property)
-  return buildJsonElement(item as JSonElemFunctionalProfile);
+function setJsonItems(
+  xmlObject: Record<string, unknown>,
+  items: (JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile)[] | undefined
+): void {
+  setOptionalXmlArray(
+    xmlObject,
+    "elem",
+    items?.filter(isJsonElement).map((element) => buildJsonElement(element))
+  );
+  setOptionalXmlArray(
+    xmlObject,
+    "array",
+    items?.filter(isJsonArray).map((array) => buildJsonArray(array))
+  );
 }
 
 /**
@@ -247,12 +249,7 @@ function buildJsonArray(array: JSonArrayOutputFunctionalProfile): Record<string,
   // Add optional name
   setOptionalXmlField(arrayXml, "name", array.name);
 
-  // Add optional items array
-  setOptionalXmlArray(
-    arrayXml,
-    "items",
-    array.items?.map((item) => buildJsonItem(item))
-  );
+  setJsonItems(arrayXml, array.items);
 
   return arrayXml;
 }

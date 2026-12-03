@@ -55,8 +55,9 @@ function buildMessageFilter(filter: MessageFilter | undefined): Record<string, u
   }
 
   if ("xpathFilter" in filter) {
+    // The XSD element is named "xpapathFilter" (sic); the model uses the corrected name "xpathFilter"
     return {
-      xpathFilter: wrapInArray({
+      xpapathFilter: wrapInArray({
         query: wrapInArray(filter.xpathFilter.query),
         matchesRegex: wrapInArray(filter.xpathFilter.matchesRegex),
       }),

@@ -21,7 +21,7 @@ export function buildModbusTcp(modbusTcp: ModbusTcp): Record<string, unknown> {
   };
 
   // Only include timeout if it's defined (it's optional)
-  if (modbusTcp.timeout !== undefined) {
+  if (modbusTcp.timeout !== undefined && modbusTcp.timeout !== "") {
     modbusTcpXml.timeout = wrapInArray(modbusTcp.timeout);
   }
 

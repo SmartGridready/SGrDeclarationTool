@@ -213,23 +213,35 @@ function mapBitmapEntry(entryXml: Xml2JsObject): BitmapEntryFunctionalProfile {
 function mapJsonDataType(jsonXml: Xml2JsObject): JSonOutputFunctionalProfile {
   const jsonOutput: JSonOutputFunctionalProfile = {};
 
-  // Map optional items array
-  setOptionalField(jsonOutput, "items", mapOptionalArray(jsonXml, "items", mapJsonItem));
+  setOptionalField(jsonOutput, "items", mapJsonItems(jsonXml));
 
   return jsonOutput;
 }
 
 /**
- * Maps XML json item (array or element) to JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile
+ * Maps the XSD choice `(array | elem)*` to the model's `items` list.
+ *
+ * xml2js groups children by element name, so the document order between `array` and `elem`
+ * siblings is not available: elements are listed first, then arrays.
+ * `items` children are still read because earlier versions of this tool exported that (non-XSD) element.
  */
-function mapJsonItem(itemXml: Xml2JsObject): JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile {
-  // Check if it's an array (has name property)
-  if (itemXml.name !== undefined) {
-    return mapJsonArray(itemXml);
-  }
+function mapJsonItems(xml: Xml2JsObject): (JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile)[] | undefined {
+  const items = [
+    ...(mapOptionalArray(xml, "elem", mapJsonElement) ?? []),
+    // An empty <array/> (no name, no children) is parsed as "" rather than an object
+    ...((Array.isArray(xml.array) ? xml.array : []) as unknown[]).map((arrayXml) =>
+      typeof arrayXml === "object" && arrayXml !== null ? mapJsonArray(arrayXml as Xml2JsObject) : {}
+    ),
+    ...(mapOptionalArray(xml, "items", mapLegacyJsonItem) ?? []),
+  ];
+  return items.length > 0 ? items : undefined;
+}
 
-  // Otherwise it's an element (has key property)
-  return mapJsonElement(itemXml);
+/**
+ * Maps an `items` element exported by earlier versions of this tool: an element has a key.
+ */
+function mapLegacyJsonItem(itemXml: Xml2JsObject): JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile {
+  return itemXml.key !== undefined ? mapJsonElement(itemXml) : mapJsonArray(itemXml);
 }
 
 /**
@@ -240,7 +252,7 @@ function mapJsonArray(arrayXml: Xml2JsObject): JSonArrayOutputFunctionalProfile 
 
   // Map optional fields
   setOptionalField(array, "name", getOptionalStringValue(arrayXml, "name"));
-  setOptionalField(array, "items", mapOptionalArray(arrayXml, "items", mapJsonItem));
+  setOptionalField(array, "items", mapJsonItems(arrayXml));
 
   return array;
 }

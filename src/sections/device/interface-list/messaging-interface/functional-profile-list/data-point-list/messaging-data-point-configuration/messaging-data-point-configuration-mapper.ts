@@ -118,7 +118,9 @@ function mapMessageFilter(xml: Xml2JsObject | undefined): MessageFilter | undefi
     return mapJmespathFilter(jmespathFilterXml);
   }
 
-  const xpathFilterXml = getFirstElement(xml, "xpathFilter");
+  // The XSD element is named "xpapathFilter" (sic). "xpathFilter" is still read because earlier
+  // versions of this tool exported that name.
+  const xpathFilterXml = getFirstElement(xml, "xpapathFilter") ?? getFirstElement(xml, "xpathFilter");
   if (xpathFilterXml) {
     return mapXpathFilter(xpathFilterXml);
   }

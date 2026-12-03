@@ -492,7 +492,8 @@ export interface JMESPathMappingRecord {
   name?: string;
 }
 
-// Note: XSD has typo "xpapathFilter" - we use correct name "xpathFilter"
+// Note: XSD has typo "xpapathFilter" - the model uses the correct name "xpathFilter".
+// The messaging data point configuration mapper and builder translate it to and from the XSD element name.
 export type MessageFilter =
   | { plaintextFilter: PlaintextFilterType }
   | { jmespathFilter: JMESPathFilterType }

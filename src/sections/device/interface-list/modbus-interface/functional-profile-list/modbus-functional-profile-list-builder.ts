@@ -47,16 +47,15 @@ function buildModbusFunctionalProfile(functionalProfile: ModbusFunctionalProfile
   const functionalProfileBaseXml = buildFunctionalProfileBase(functionalProfile);
   const functionalProfileXml = functionalProfileBaseXml;
 
-  // Add required dataPointList
-  functionalProfileXml.dataPointList = wrapInArray(buildModbusDataPointList(functionalProfile.dataPointList));
-
-  // Include optional modbusAttributes
+  // XSD sequence: FunctionalProfileBase, modbusAttributes?, dataPointList
   if (functionalProfile.modbusAttributes) {
     const modbusAttributesXml = buildModbusAttributes(functionalProfile.modbusAttributes);
     if (modbusAttributesXml) {
       functionalProfileXml.modbusAttributes = wrapInArray(modbusAttributesXml);
     }
   }
+
+  functionalProfileXml.dataPointList = wrapInArray(buildModbusDataPointList(functionalProfile.dataPointList));
 
   return functionalProfileXml;
 }

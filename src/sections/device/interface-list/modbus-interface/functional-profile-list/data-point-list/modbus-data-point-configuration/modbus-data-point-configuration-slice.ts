@@ -1,5 +1,11 @@
 import { DeviceFrame, ModbusDataPoint } from "@/models";
-import { ModbusDataType, RegisterType, BitRank } from "@/models/product/modbus-types";
+import {
+  ModbusAccessMode,
+  ModbusDataPointConfiguration,
+  ModbusDataType,
+  RegisterType,
+  BitRank,
+} from "@/models/product/modbus-types";
 import { createModbusDataPointEnumSlice, ModbusDataPointEnumSlice } from "./data-types/enum/enum-slice";
 import { createModbusDataPointBitmapSlice, ModbusDataPointBitmapSlice } from "./data-types/bitmap/bitmap-slice";
 import { createModbusDataPointBooleanSlice, ModbusDataPointBooleanSlice } from "./data-types/boolean/boolean-slice";
@@ -18,10 +24,57 @@ export interface ModbusDataPointConfigurationSlice
     dataPointIndex: number,
     modbusDataType: ModbusDataType
   ) => void;
+  /** Switches between a single `address` and separate `readAddress`/`writeAddress`. */
+  setAddressMode: (functionalProfileIndex: number, dataPointIndex: number, mode: ModbusAccessMode) => void;
   updateAddress: (functionalProfileIndex: number, dataPointIndex: number, address: number) => void;
+  updateReadAddress: (functionalProfileIndex: number, dataPointIndex: number, address: number) => void;
+  updateWriteAddress: (functionalProfileIndex: number, dataPointIndex: number, address: number) => void;
   updateBitRank: (functionalProfileIndex: number, dataPointIndex: number, bitRank: BitRank | undefined) => void;
+  /** Switches between a single `registerType` and separate `readRegisterType`/`writeRegisterType`. */
+  setRegisterTypeMode: (functionalProfileIndex: number, dataPointIndex: number, mode: ModbusAccessMode) => void;
   updateRegisterType: (functionalProfileIndex: number, dataPointIndex: number, registerType: RegisterType) => void;
+  updateReadRegisterType: (functionalProfileIndex: number, dataPointIndex: number, registerType: RegisterType) => void;
+  updateWriteRegisterType: (functionalProfileIndex: number, dataPointIndex: number, registerType: RegisterType) => void;
   updateNumberOfRegisters: (functionalProfileIndex: number, dataPointIndex: number, numberOfRegisters: number) => void;
+}
+
+/** Loose view of the configuration, used to switch between the XSD choice alternatives in place. */
+type ChoiceFields = {
+  address?: number;
+  readAddress?: number;
+  writeAddress?: number;
+  registerType?: RegisterType;
+  readRegisterType?: RegisterType;
+  writeRegisterType?: RegisterType;
+};
+
+const choiceFields = (configuration: ModbusDataPointConfiguration) => configuration as unknown as ChoiceFields;
+
+/**
+ * Moves one XSD choice to the requested alternative and keeps the current value:
+ * the single value seeds both read and write, and the read value becomes the single value.
+ */
+function switchChoice<K extends keyof ChoiceFields>(
+  configuration: ModbusDataPointConfiguration,
+  mode: ModbusAccessMode,
+  single: K,
+  read: K,
+  write: K,
+  fallback: ChoiceFields[K]
+) {
+  const fields = choiceFields(configuration);
+  if (mode === "readWrite") {
+    if (fields[single] === undefined && fields[read] !== undefined) return;
+    const value = fields[single] ?? fallback;
+    fields[read] = value;
+    fields[write] = value;
+    delete fields[single];
+  } else {
+    if (fields[single] !== undefined) return;
+    fields[single] = fields[read] ?? fields[write] ?? fallback;
+    delete fields[read];
+    delete fields[write];
+  }
 }
 
 /**
@@ -38,6 +91,19 @@ export function createModbusDataPointConfigurationSlice<TState extends { device?
     return state.device?.interfaceList?.modbusInterface?.functionalProfileList?.functionalProfileListElement?.[
       functionalProfileIndex
     ]?.dataPointList?.dataPointListElement?.[dataPointIndex];
+  };
+
+  const updateChoiceFields = (
+    functionalProfileIndex: number,
+    dataPointIndex: number,
+    update: (fields: ChoiceFields, configuration: ModbusDataPointConfiguration) => void
+  ) => {
+    set((state) => {
+      const configuration = getDataPoint(state, functionalProfileIndex, dataPointIndex)?.modbusDataPointConfiguration;
+      if (configuration) {
+        update(choiceFields(configuration), configuration);
+      }
+    });
   };
 
   // Create data type slices
@@ -83,13 +149,22 @@ export function createModbusDataPointConfigurationSlice<TState extends { device?
       });
     },
 
+    setAddressMode: (functionalProfileIndex, dataPointIndex, mode) => {
+      updateChoiceFields(functionalProfileIndex, dataPointIndex, (_, configuration) =>
+        switchChoice(configuration, mode, "address", "readAddress", "writeAddress", 0)
+      );
+    },
+
     updateAddress: (functionalProfileIndex, dataPointIndex, address) => {
-      set((state) => {
-        const dataPoint = getDataPoint(state, functionalProfileIndex, dataPointIndex);
-        if (dataPoint?.modbusDataPointConfiguration) {
-          dataPoint.modbusDataPointConfiguration.address = address;
-        }
-      });
+      updateChoiceFields(functionalProfileIndex, dataPointIndex, (fields) => (fields.address = address));
+    },
+
+    updateReadAddress: (functionalProfileIndex, dataPointIndex, address) => {
+      updateChoiceFields(functionalProfileIndex, dataPointIndex, (fields) => (fields.readAddress = address));
+    },
+
+    updateWriteAddress: (functionalProfileIndex, dataPointIndex, address) => {
+      updateChoiceFields(functionalProfileIndex, dataPointIndex, (fields) => (fields.writeAddress = address));
     },
 
     updateBitRank: (functionalProfileIndex, dataPointIndex, bitRank) => {
@@ -105,13 +180,22 @@ export function createModbusDataPointConfigurationSlice<TState extends { device?
       });
     },
 
+    setRegisterTypeMode: (functionalProfileIndex, dataPointIndex, mode) => {
+      updateChoiceFields(functionalProfileIndex, dataPointIndex, (_, configuration) =>
+        switchChoice(configuration, mode, "registerType", "readRegisterType", "writeRegisterType", "HoldRegister")
+      );
+    },
+
     updateRegisterType: (functionalProfileIndex, dataPointIndex, registerType) => {
-      set((state) => {
-        const dataPoint = getDataPoint(state, functionalProfileIndex, dataPointIndex);
-        if (dataPoint?.modbusDataPointConfiguration) {
-          dataPoint.modbusDataPointConfiguration.registerType = registerType;
-        }
-      });
+      updateChoiceFields(functionalProfileIndex, dataPointIndex, (fields) => (fields.registerType = registerType));
+    },
+
+    updateReadRegisterType: (functionalProfileIndex, dataPointIndex, registerType) => {
+      updateChoiceFields(functionalProfileIndex, dataPointIndex, (fields) => (fields.readRegisterType = registerType));
+    },
+
+    updateWriteRegisterType: (functionalProfileIndex, dataPointIndex, registerType) => {
+      updateChoiceFields(functionalProfileIndex, dataPointIndex, (fields) => (fields.writeRegisterType = registerType));
     },
 
     updateNumberOfRegisters: (functionalProfileIndex, dataPointIndex, numberOfRegisters) => {

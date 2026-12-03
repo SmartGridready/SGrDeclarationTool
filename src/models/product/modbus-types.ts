@@ -49,13 +49,27 @@ export const MODBUS_INTERFACE_SELECTION_VALUES = [
 ] as const;
 export type ModbusInterfaceSelection = (typeof MODBUS_INTERFACE_SELECTION_VALUES)[number];
 
-export interface ModbusDataPointConfiguration {
+/**
+ * XSD choice: a single `address` for read and write, or separate `readAddress` and `writeAddress`.
+ */
+export type ModbusDataPointAddress = { address: number } | { readAddress: number; writeAddress: number };
+
+/**
+ * XSD choice: a single `registerType` for read and write, or separate `readRegisterType` and `writeRegisterType`.
+ */
+export type ModbusDataPointRegisterType =
+  | { registerType: RegisterType }
+  | { readRegisterType: RegisterType; writeRegisterType: RegisterType };
+
+/** Whether a choice above uses the single element or the separate read/write elements. */
+export type ModbusAccessMode = "common" | "readWrite";
+
+export type ModbusDataPointConfiguration = {
   modbusDataType: ModbusDataType;
-  address: number;
   bitRank?: BitRank;
-  registerType: RegisterType;
   numberOfRegisters: number;
-}
+} & ModbusDataPointAddress &
+  ModbusDataPointRegisterType;
 
 export interface MasterFunctionsSupportedList {
   masterFunctionsSupported: MasterFunctionsSupported[]; // maxOccurs="unbounded"

@@ -14,6 +14,7 @@ const MASTER_FUNCTIONS_SUPPORTED_OPTIONS = createFormOptions(MASTER_FUNCTIONS_SU
 
 export function MasterFunctionsSupportedListForm() {
   const { getError } = useDeviceValidation();
+  const fieldPathPrefix = "interfaceList.modbusInterface.modbusInterfaceDescription.masterFunctionsSupportedList";
   const store = useDeviceStore.getState();
 
   // Granular selector
@@ -45,6 +46,7 @@ export function MasterFunctionsSupportedListForm() {
           }}
           onRemove={(index) => store.removeMasterFunctionSupported(index)}
           emptyMessage="No master functions added"
+          error={getError(`${fieldPathPrefix}.masterFunctionsSupported`)}
           renderItem={(func, index) => (
             <FormGroup>
               <SelectField
@@ -56,7 +58,7 @@ export function MasterFunctionsSupportedListForm() {
                 onChange={(value) => {
                   store.updateMasterFunctionSupported(index, value as MasterFunctionsSupported);
                 }}
-                error={getError(`masterFunctionsSupported[${index}]`)}
+                error={getError(`${fieldPathPrefix}.masterFunctionsSupported[${index}]`)}
               />
             </FormGroup>
           )}

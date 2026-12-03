@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { ModbusRtu } from "@/models/product/modbus-types";
 import { ValidationResult, validateWithSchema } from "@/utils/validation-utils";
+import {
+  baudRateParameterSchema,
+  byteLengthParameterSchema,
+  parityParameterSchema,
+  stopBitLengthParameterSchema,
+  unsignedIntParameterSchema,
+} from "@/utils/xsd-schema-utils";
 import { serialInterfaceCapabilitySchema } from "./serial-interface-capability/serial-interface-capability-schema";
 
 /**
@@ -8,12 +15,12 @@ import { serialInterfaceCapabilitySchema } from "./serial-interface-capability/s
  */
 
 export const modbusRtuSchema = z.object({
-  slaveAddr: z.string({ message: "Slave address is required" }).min(1),
+  slaveAddr: unsignedIntParameterSchema("Slave address"),
   portName: z.string({ message: "Port name is required" }).min(1),
-  baudRateSelected: z.string({ message: "Baud rate selected is required" }).min(1),
-  byteLenSelected: z.string({ message: "Byte length selected is required" }).min(1),
-  paritySelected: z.string({ message: "Parity selected is required" }).min(1),
-  stopBitLenSelected: z.string({ message: "Stop bit length selected is required" }).min(1),
+  baudRateSelected: baudRateParameterSchema,
+  byteLenSelected: byteLengthParameterSchema,
+  paritySelected: parityParameterSchema,
+  stopBitLenSelected: stopBitLengthParameterSchema,
   serialInterfaceCapability: serialInterfaceCapabilitySchema,
 });
 

@@ -32,6 +32,7 @@ export function ValueMappingForm({ serviceCall, actions, fieldPathPrefix, getErr
           onAdd={() => actions.addValueMappingEntry()}
           onRemove={(index) => actions.removeValueMappingEntry(index)}
           emptyMessage="No value mappings added"
+          error={getError(`${fieldPathPrefix}.valueMapping.mapping`)}
           renderItem={(mapping, index) => (
             <FormGroup columns={2}>
               <InputField

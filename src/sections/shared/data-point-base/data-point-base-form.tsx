@@ -191,7 +191,7 @@ export function DataPointBaseForm<TStoreState extends DataPointBaseSlice>({
           <DataTypeProductEnumForm
             enumMap={dataPoint.dataType.enum}
             actions={actions}
-            fieldPathPrefix={`${fieldPathPrefix}.dataPoint.dataType.enum`}
+            fieldPathPrefix={`${fieldPathPrefix}.dataPoint.dataType`}
             getError={getError}
           />
         )}
@@ -200,7 +200,7 @@ export function DataPointBaseForm<TStoreState extends DataPointBaseSlice>({
           <DataTypeProductBitmapForm
             bitmap={dataPoint.dataType.bitmap}
             actions={actions}
-            fieldPathPrefix={`${fieldPathPrefix}.dataPoint.dataType.bitmap`}
+            fieldPathPrefix={`${fieldPathPrefix}.dataPoint.dataType`}
             getError={getError}
           />
         )}

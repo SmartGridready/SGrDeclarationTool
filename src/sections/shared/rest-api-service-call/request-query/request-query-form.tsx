@@ -32,6 +32,7 @@ export function RequestQueryForm({ serviceCall, actions, fieldPathPrefix, getErr
           onAdd={() => actions.addRequestQueryParameter()}
           onRemove={(index) => actions.removeRequestQueryParameter(index)}
           emptyMessage="No query parameters added"
+          error={getError(`${fieldPathPrefix}.requestQuery.parameter`)}
           renderItem={(param, index) => (
             <FormGroup columns={2}>
               <InputField

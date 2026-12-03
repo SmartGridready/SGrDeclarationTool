@@ -28,23 +28,30 @@ export const genericAttributeListProductEndSchema = z.object({
     .min(1, "At least one generic attribute list element is required"),
 });
 
-// Generic Attribute Product Schema (union of simple and nested)
-export const genericAttributeProductSchema = z.union([
-  // Simple attribute (with dataType, value, unit)
-  z.object({
-    name: z.string({ message: "Name is required" }).min(1, "Name cannot be empty"),
-    dataType: dataTypeProductSchema,
-    value: z.string({ message: "Value is required" }).min(1, "Value cannot be empty"),
-    unit: z.enum(UNIT_VALUES, {
-      message: "Unit is required",
-    }),
-  }),
-  // Nested attribute (with genericAttributeList)
-  z.object({
-    name: z.string({ message: "Name is required" }).min(1, "Name cannot be empty"),
-    genericAttributeList: genericAttributeListProductEndSchema,
-  }),
-]);
+/**
+ * Generic Attribute Product: name followed by the XSD choice (dataType, value, unit) | genericAttributeList.
+ * One object schema with a refinement is used instead of a union, so issues keep the path of the field concerned.
+ */
+export const genericAttributeProductSchema = genericAttributeProductEndSchema
+  .partial({ dataType: true, value: true, unit: true })
+  .extend({ genericAttributeList: genericAttributeListProductEndSchema.optional() })
+  .superRefine((value, ctx) => {
+    const simpleFields = ["dataType", "value", "unit"] as const;
+    if (value.genericAttributeList !== undefined) {
+      for (const field of simpleFields) {
+        if (value[field] !== undefined) {
+          ctx.addIssue({ code: "custom", path: [field], message: "A nested attribute list cannot have " + field });
+        }
+      }
+    } else {
+      const messages = { dataType: "Data type is required", value: "Value is required", unit: "Unit is required" };
+      for (const field of simpleFields) {
+        if (value[field] === undefined) {
+          ctx.addIssue({ code: "custom", path: [field], message: messages[field] });
+        }
+      }
+    }
+  });
 
 // Generic Attribute List Product Schema
 // genericAttributeListElement has minOccurs="1" maxOccurs="unbounded" in XSD

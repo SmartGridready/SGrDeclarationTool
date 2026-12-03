@@ -32,7 +32,7 @@ export function DataTypeProductEnumForm({
         name={`${fieldPathPrefix}-hexMask`}
         value={enumMap.hexMask || ""}
         onChange={(value) => actions.updateEnumHexMask(value || undefined)}
-        placeholder="Enter hex mask (e.g., 0xFF)"
+        placeholder="Enter hex mask (e.g., 00FF)"
         error={getError ? getError(`${fieldPathPrefix}.enum.hexMask`) : undefined}
       />
       <ArrayField<EnumEntryProductRecord>
@@ -41,6 +41,7 @@ export function DataTypeProductEnumForm({
         onAdd={() => actions.addEmptyEnumEntry()}
         onRemove={(entryIndex) => actions.removeEnumEntry(entryIndex)}
         emptyMessage="No enum entries added"
+        error={getError ? getError(`${fieldPathPrefix}.enum.enumEntry`) : undefined}
         renderItem={(entry, entryIndex) => (
           <>
             <InputField

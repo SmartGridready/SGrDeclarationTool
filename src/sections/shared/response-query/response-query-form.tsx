@@ -44,7 +44,7 @@ export function ResponseQueryForm({ responseQuery, actions, fieldPathPrefix, get
             value={responseQuery.queryType}
             onChange={(value) => actions.updateResponseQueryType(value as ResponseQuery["queryType"])}
             placeholder="Select query type"
-            error={getError(`${fieldPathPrefix}.responseQuery.queryType`)}
+            error={getError(`${fieldPathPrefix}.queryType`)}
           />
 
           {/* Show query field for expression types (JMESPathExpression, XPathExpression, RegularExpression, JSONataExpression) */}
@@ -57,7 +57,7 @@ export function ResponseQueryForm({ responseQuery, actions, fieldPathPrefix, get
               onChange={(value) => actions.updateResponseQueryQuery(value || undefined)}
               placeholder="Enter query expression"
               rows={4}
-              error={getError(`${fieldPathPrefix}.responseQuery.query`)}
+              error={getError(`${fieldPathPrefix}.query`)}
             />
           )}
 

@@ -62,7 +62,7 @@ export function ResponseQueryForm({ responseQuery, actions, fieldPathPrefix, get
             <JmesPathMappingForm
               responseQuery={responseQuery}
               actions={actions}
-              fieldPathPrefix={fieldPathPrefix}
+              fieldPathPrefix={`${fieldPathPrefix}.responseQuery`}
               getError={getError}
             />
           )}

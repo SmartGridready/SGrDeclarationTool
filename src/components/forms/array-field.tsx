@@ -11,6 +11,8 @@ interface ArrayFieldProps<T> {
   className?: string;
   maxItems?: number;
   noWrapper?: boolean;
+  /** Error for the list as a whole, e.g. when too few items were added. */
+  error?: string;
 }
 
 export function ArrayField<T>({
@@ -23,6 +25,7 @@ export function ArrayField<T>({
   className = "",
   maxItems,
   noWrapper = false,
+  error,
 }: ArrayFieldProps<T>) {
   const currentCount = items?.length || 0;
   const isMaxReached = maxItems !== undefined && currentCount >= maxItems;
@@ -44,6 +47,12 @@ export function ArrayField<T>({
           Add {label}
         </Button>
       </div>
+
+      {error && (
+        <p className="text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      )}
 
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground italic">{emptyMessage}</p>

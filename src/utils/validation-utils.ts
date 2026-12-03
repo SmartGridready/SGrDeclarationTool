@@ -121,3 +121,28 @@ export function validateWithSchema<T>(schema: z.ZodSchema<T>, data: unknown): Va
     };
   }
 }
+
+/**
+ * Schema for an XSD choice whose alternatives are single properties, e.g. `{ int16: {} }` or `{ enum: {...} }`:
+ * exactly one of the properties of `shape` must be present.
+ *
+ * Use this instead of `z.union` of single-property objects. When a member fails with a wrong type, an invalid enum
+ * value or a non-integer, `z.union` reports only one `invalid_union` issue at the union itself and drops the
+ * nested issue paths, so the forms cannot show the error. Here every issue keeps the path of its field.
+ */
+export function choiceSchema<Shape extends Record<string, z.ZodType>>(shape: Shape, label: string) {
+  const keys = Object.keys(shape);
+  const optionalShape = Object.fromEntries(Object.entries(shape).map(([key, schema]) => [key, schema.optional()])) as {
+    [K in keyof Shape]: z.ZodOptional<Shape[K]>;
+  };
+  return z.object(optionalShape, { message: `${label} is required` }).superRefine((value, ctx) => {
+    const present = keys.filter((key) => (value as Record<string, unknown>)[key] !== undefined);
+    if (present.length !== 1) {
+      ctx.addIssue({
+        code: "custom",
+        path: [],
+        message: present.length === 0 ? `${label} is required` : `Only one ${label.toLowerCase()} can be set`,
+      });
+    }
+  });
+}

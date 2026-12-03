@@ -34,6 +34,7 @@ export function JmesPathMappingForm({ responseQuery, actions, fieldPathPrefix, g
           onAdd={() => actions.addResponseQueryJmesPathMappingRecord()}
           onRemove={(index) => actions.removeResponseQueryJmesPathMappingRecord(index)}
           emptyMessage="No mappings added"
+          error={getError(`${fieldPathPrefix}.jmesPathMappings.mapping`)}
           renderItem={(mapping, index) => (
             <FormGroup columns={3}>
               <InputField
@@ -44,7 +45,7 @@ export function JmesPathMappingForm({ responseQuery, actions, fieldPathPrefix, g
                 onChange={(value) => actions.updateResponseQueryJmesPathMappingRecordFrom(index, value)}
                 placeholder="Enter source path"
                 required={true}
-                error={getError(`${fieldPathPrefix}.responseQuery.jmesPathMappings.mapping[${index}].from`)}
+                error={getError(`${fieldPathPrefix}.jmesPathMappings.mapping[${index}].from`)}
               />
               <InputField
                 label="To"
@@ -54,7 +55,7 @@ export function JmesPathMappingForm({ responseQuery, actions, fieldPathPrefix, g
                 onChange={(value) => actions.updateResponseQueryJmesPathMappingRecordTo(index, value)}
                 placeholder="Enter target path"
                 required={true}
-                error={getError(`${fieldPathPrefix}.responseQuery.jmesPathMappings.mapping[${index}].to`)}
+                error={getError(`${fieldPathPrefix}.jmesPathMappings.mapping[${index}].to`)}
               />
               <InputField
                 label="Name (Optional)"
@@ -64,7 +65,7 @@ export function JmesPathMappingForm({ responseQuery, actions, fieldPathPrefix, g
                 onChange={(value) => actions.updateResponseQueryJmesPathMappingRecordName(index, value || undefined)}
                 placeholder="Enter mapping name"
                 required={false}
-                error={getError(`${fieldPathPrefix}.responseQuery.jmesPathMappings.mapping[${index}].name`)}
+                error={getError(`${fieldPathPrefix}.jmesPathMappings.mapping[${index}].name`)}
               />
             </FormGroup>
           )}

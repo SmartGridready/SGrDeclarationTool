@@ -32,6 +32,7 @@ export function RequestHeaderForm({ serviceCall, actions, fieldPathPrefix, getEr
           onAdd={() => actions.addRequestHeaderEntry()}
           onRemove={(index) => actions.removeRequestHeaderEntry(index)}
           emptyMessage="No headers added"
+          error={getError(`${fieldPathPrefix}.requestHeader.header`)}
           renderItem={(header, index) => (
             <FormGroup columns={2}>
               <InputField

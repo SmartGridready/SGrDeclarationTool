@@ -30,7 +30,7 @@ export function EnumForm({ dataPointIndex, enumMap, getError }: EnumFormProps) {
         name={`dataPoint-${dataPointIndex}-enum-hexMask`}
         value={enumMap.hexMask || ""}
         onChange={(value) => dataPointListActions.updateEnumHexMask(dataPointIndex, value || undefined)}
-        placeholder="Enter hex mask (e.g., 0xFF)"
+        placeholder="Enter hex mask (e.g., 00FF)"
         error={getError ? getError(`${fieldPathPrefix}.hexMask`) : undefined}
       />
       <ArrayField<EnumEntryRecordFunctionalProfile>

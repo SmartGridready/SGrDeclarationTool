@@ -21,29 +21,42 @@ export const jmesPathMappingSchema = z.object({
   mapping: z.array(jmesPathMappingRecordSchema).min(1, "At least one mapping is required"),
 });
 
-// ResponseQuery base schema
-const responseQueryBaseSchema = z.object({
-  queryType: z.enum(RESPONSE_QUERY_TYPE_VALUES_ARRAY, {
-    message: "Query type is required",
-  }),
-});
+/**
+ * Creates the ResponseQuery schema: `queryType` followed by the optional XSD choice `query | jmesPathMappings`.
+ *
+ * Both are optional in the XSD, but mappings belong to the JMESPathMapping query type and a query to every
+ * other type. A mismatch can only come from imported XML (changing the type clears both), and is reported on
+ * `queryType`, the field the forms always show.
+ *
+ * @param allowEmptyQuery - whether `query` may be an empty string (the XSD allows it)
+ */
+export function createResponseQuerySchema({ allowEmptyQuery }: { allowEmptyQuery: boolean }) {
+  return z
+    .object({
+      queryType: z.enum(RESPONSE_QUERY_TYPE_VALUES_ARRAY, {
+        message: "Query type is required",
+      }),
+      query: allowEmptyQuery ? z.string().optional() : z.string().min(1, "Query is required").optional(),
+      jmesPathMappings: jmesPathMappingSchema.optional(),
+    })
+    .superRefine((value, ctx) => {
+      if (value.queryType === "JMESPathMapping" && value.query !== undefined) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["queryType"],
+          message: "JMESPathMapping uses mappings, not a query expression: change the type or remove the query",
+        });
+      } else if (value.queryType !== "JMESPathMapping" && value.jmesPathMappings !== undefined) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["queryType"],
+          message: "Mappings are only used by the JMESPathMapping type: change the type or remove the mappings",
+        });
+      }
+    });
+}
 
-// ResponseQuery with query field (can be empty string per XSD)
-const responseQueryWithQuerySchema = responseQueryBaseSchema.extend({
-  query: z.string(),
-});
-
-// ResponseQuery with jmesPathMappings field
-const responseQueryWithJmesPathMappingsSchema = responseQueryBaseSchema.extend({
-  jmesPathMappings: jmesPathMappingSchema,
-});
-
-// Union of all ResponseQuery variants
-export const responseQuerySchema = z.union([
-  responseQueryBaseSchema,
-  responseQueryWithQuerySchema,
-  responseQueryWithJmesPathMappingsSchema,
-]);
+export const responseQuerySchema = createResponseQuerySchema({ allowEmptyQuery: true });
 
 // Type exports for TypeScript inference
 export type ResponseQueryInput = z.input<typeof responseQuerySchema>;

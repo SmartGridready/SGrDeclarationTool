@@ -39,6 +39,7 @@ export function ModbusDataPointBitmapForm({
           actions.removeModbusDataPointBitmapEntry(functionalProfileIndex, dataPointIndex, entryIndex)
         }
         emptyMessage="No bitmap entries added"
+        error={getError ? getError(`${fieldPathPrefix}.bitmapEntry`) : undefined}
         renderItem={(entry, entryIndex) => (
           <>
             <InputField
@@ -69,7 +70,7 @@ export function ModbusDataPointBitmapForm({
                   value
                 )
               }
-              placeholder="Enter hex mask (e.g., 0xFF)"
+              placeholder="Enter hex mask (e.g., 00FF)"
               required={true}
               error={getError ? getError(`${fieldPathPrefix}.bitmapEntry[${entryIndex}].hexMask`) : undefined}
             />

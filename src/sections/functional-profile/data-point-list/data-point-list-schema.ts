@@ -4,13 +4,14 @@ import {
   FunctionalProfileDataPointList,
   DATA_DIRECTION_FUNCTIONAL_PROFILE_VALUES,
   PRESENCE_LEVEL_VALUES,
-  DATA_TYPE_FUNCTIONAL_PROFILE_EXTENDED_VALUES,
   UNITS_VALUES,
 } from "@/models";
 import { legibleDescriptionSchema } from "@/sections/shared/legible-description/legible-description-schema";
 import { alternativeNamesSchema } from "@/sections/shared/alternative-names/alternative-names-schema";
 import { dynamicParameterListSchema } from "@/sections/shared/dynamic-parameter-list/dynamic-parameter-list-schema";
-import { ValidationResult, validateWithSchema } from "@/utils/validation-utils";
+import { ValidationResult, choiceSchema, validateWithSchema } from "@/utils/validation-utils";
+import { SIMPLE_DATA_TYPE_SCHEMAS } from "@/sections/shared/data-type-product/data-type-product-schema";
+import { hexBinarySchema } from "@/utils/xsd-schema-utils";
 
 /**
  * Generic Attribute List validation schemas (for data points)
@@ -32,63 +33,114 @@ const genericAttributeListFunctionalProfileSchema = z.object({
 
 const DATA_DIRECTION_VALUES = DATA_DIRECTION_FUNCTIONAL_PROFILE_VALUES as unknown as [string, ...string[]];
 const PRESENCE_LEVEL_VALUES_ARRAY = PRESENCE_LEVEL_VALUES as unknown as [string, ...string[]];
-const DATA_TYPE_VALUES = DATA_TYPE_FUNCTIONAL_PROFILE_EXTENDED_VALUES as unknown as [string, ...string[]];
 const UNIT_VALUES = UNITS_VALUES as unknown as [string, ...string[]];
 
-// Data Type Functional Profile Schema - accepts both string (for form) and object (for model)
-// The schema accepts either a string representation or the full DataTypeFunctionalProfile object
-const dataTypeFunctionalProfileSchema = z.union([
-  z.enum(DATA_TYPE_VALUES, {
-    message: "Data type is required",
-  }),
-  // Accept DataTypeFunctionalProfile object structure
-  // At least one of these fields must be present
+/**
+ * Checks an XSD choice whose alternatives are the keys of an object: exactly one of `keys` must be present.
+ * The issue is reported at `path`, relative to the object.
+ */
+function requireExactlyOne(
+  value: Record<string, unknown>,
+  ctx: z.RefinementCtx,
+  keys: readonly string[],
+  label: string,
+  path: string[] = []
+) {
+  const present = keys.filter((key) => value[key] !== undefined);
+  if (present.length !== 1) {
+    ctx.addIssue({
+      code: "custom",
+      path,
+      message: present.length === 0 ? `${label} is required` : `Only one ${label.toLowerCase()} can be set`,
+    });
+  }
+}
+
+// EnumMapFunctionalProfile: enumEntry (0..n), hexMask?
+const enumMapFunctionalProfileSchema = z.object({
+  enumEntry: z
+    .array(
+      z.object({
+        literal: z.string({ message: "Literal is required" }).min(1, "Literal cannot be empty"),
+        description: z.string().optional(),
+      })
+    )
+    .optional(),
+  hexMask: hexBinarySchema.optional(),
+});
+
+// BitmapFunctionalProfile: bitmapEntry (0..n)
+const bitmapFunctionalProfileSchema = z.object({
+  bitmapEntry: z
+    .array(
+      z.object({
+        literal: z.string({ message: "Literal is required" }).min(1, "Literal cannot be empty"),
+        description: z.string().optional(),
+      })
+    )
+    .optional(),
+});
+
+/**
+ * JSON items: the XSD choice `(array | elem)*`, held in the model as one `items` list.
+ * An element has a key and one of date, string or number; an array has an optional name and nested items.
+ * One object schema with a refinement is used instead of a union, so issues keep the path of the field concerned.
+ */
+const JSON_ELEMENT_TYPES = ["date", "string", "number"] as const;
+
+type JsonItemInput = {
+  key?: string;
+  date?: "";
+  string?: "";
+  number?: "";
+  name?: string;
+  items?: JsonItemInput[];
+};
+
+const jsonItemSchema: z.ZodType<JsonItemInput> = z.lazy(() =>
   z
     .object({
-      boolean: z.object({}).optional(),
-      int8: z.object({}).optional(),
-      int16: z.object({}).optional(),
-      int32: z.object({}).optional(),
-      int64: z.object({}).optional(),
-      int8U: z.object({}).optional(),
-      int16U: z.object({}).optional(),
-      int32U: z.object({}).optional(),
-      int64U: z.object({}).optional(),
-      float32: z.object({}).optional(),
-      float64: z.object({}).optional(),
-      dateTime: z.object({}).optional(),
-      string: z.object({}).optional(),
-      enum: z.any().optional(),
-      bitmap: z.any().optional(),
-      json: z.any().optional(),
+      key: z.string().min(1, "Key cannot be empty").optional(),
+      date: z.literal("").optional(),
+      string: z.literal("").optional(),
+      number: z.literal("").optional(),
+      name: z.string().optional(),
+      items: z.array(jsonItemSchema).optional(),
     })
-    .refine(
-      (obj) => {
-        // At least one field must be present
-        return (
-          "boolean" in obj ||
-          "int8" in obj ||
-          "int16" in obj ||
-          "int32" in obj ||
-          "int64" in obj ||
-          "int8U" in obj ||
-          "int16U" in obj ||
-          "int32U" in obj ||
-          "int64U" in obj ||
-          "float32" in obj ||
-          "float64" in obj ||
-          "dateTime" in obj ||
-          "string" in obj ||
-          "enum" in obj ||
-          "bitmap" in obj ||
-          "json" in obj
-        );
-      },
-      {
-        message: "Data type must have at least one type field",
+    .superRefine((item, ctx) => {
+      if (item.key !== undefined) {
+        // The JSON form shows the element type as a "type" field
+        requireExactlyOne(item, ctx, JSON_ELEMENT_TYPES, "Element type", ["type"]);
+        for (const field of ["name", "items"] as const) {
+          if (item[field] !== undefined) {
+            ctx.addIssue({ code: "custom", path: [field], message: `A JSON element cannot have ${field}` });
+          }
+        }
+      } else {
+        for (const field of JSON_ELEMENT_TYPES) {
+          if (item[field] !== undefined) {
+            ctx.addIssue({ code: "custom", path: ["key"], message: "Key is required" });
+            break;
+          }
+        }
       }
-    ),
-]);
+    })
+);
+
+const jsonOutputFunctionalProfileSchema = z.object({
+  items: z.array(jsonItemSchema).optional(),
+});
+
+// DataTypeFunctionalProfile: the XSD choice enum | bitmap | json | one of the simple data types
+const dataTypeFunctionalProfileSchema = choiceSchema(
+  {
+    ...SIMPLE_DATA_TYPE_SCHEMAS,
+    enum: enumMapFunctionalProfileSchema,
+    bitmap: bitmapFunctionalProfileSchema,
+    json: jsonOutputFunctionalProfileSchema,
+  },
+  "Data type"
+);
 
 // Data Point Description Schema
 export const dataPointDescriptionSchema = z.object({

@@ -26,6 +26,8 @@ const STOP_BIT_LENGTH_OPTIONS = createFormOptions(STOP_BIT_LENGTH_VALUES);
 
 export function SerialInterfaceCapabilityForm() {
   const { getError } = useDeviceValidation();
+  const fieldPathPrefix =
+    "interfaceList.modbusInterface.modbusInterfaceDescription.modbusRtu.serialInterfaceCapability";
   const store = useDeviceStore.getState();
 
   // Granular selector
@@ -56,6 +58,7 @@ export function SerialInterfaceCapabilityForm() {
         }}
         onRemove={(index) => store.removeBaudRateSupported(index)}
         emptyMessage="No baud rates added"
+        error={getError(`${fieldPathPrefix}.baudRatesSupported`)}
         renderItem={(rate, index) => (
           <FormGroup>
             <SelectField
@@ -68,7 +71,7 @@ export function SerialInterfaceCapabilityForm() {
                 store.removeBaudRateSupported(index);
                 store.addBaudRateSupported(value as BaudRate);
               }}
-              error={getError(`baudRatesSupported[${index}]`)}
+              error={getError(`${fieldPathPrefix}.baudRatesSupported[${index}]`)}
             />
           </FormGroup>
         )}
@@ -86,6 +89,7 @@ export function SerialInterfaceCapabilityForm() {
         }}
         onRemove={(index) => store.removeByteLenSupported(index)}
         emptyMessage="No byte lengths added"
+        error={getError(`${fieldPathPrefix}.byteLenSupported`)}
         renderItem={(len, index) => (
           <FormGroup>
             <SelectField
@@ -98,7 +102,7 @@ export function SerialInterfaceCapabilityForm() {
                 store.removeByteLenSupported(index);
                 store.addByteLenSupported(value as ByteLength);
               }}
-              error={getError(`byteLenSupported[${index}]`)}
+              error={getError(`${fieldPathPrefix}.byteLenSupported[${index}]`)}
             />
           </FormGroup>
         )}
@@ -116,6 +120,7 @@ export function SerialInterfaceCapabilityForm() {
         }}
         onRemove={(index) => store.removeParitySupported(index)}
         emptyMessage="No parity options added"
+        error={getError(`${fieldPathPrefix}.paritySupported`)}
         renderItem={(parity, index) => (
           <FormGroup>
             <SelectField
@@ -128,7 +133,7 @@ export function SerialInterfaceCapabilityForm() {
                 store.removeParitySupported(index);
                 store.addParitySupported(value as Parity);
               }}
-              error={getError(`paritySupported[${index}]`)}
+              error={getError(`${fieldPathPrefix}.paritySupported[${index}]`)}
             />
           </FormGroup>
         )}
@@ -146,6 +151,7 @@ export function SerialInterfaceCapabilityForm() {
         }}
         onRemove={(index) => store.removeStopBitLenSupported(index)}
         emptyMessage="No stop bit lengths added"
+        error={getError(`${fieldPathPrefix}.stopBitLenSupported`)}
         renderItem={(len, index) => (
           <FormGroup>
             <SelectField
@@ -158,7 +164,7 @@ export function SerialInterfaceCapabilityForm() {
                 store.removeStopBitLenSupported(index);
                 store.addStopBitLenSupported(value as StopBitLength);
               }}
-              error={getError(`stopBitLenSupported[${index}]`)}
+              error={getError(`${fieldPathPrefix}.stopBitLenSupported[${index}]`)}
             />
           </FormGroup>
         )}

@@ -38,7 +38,7 @@ export function ModbusDataPointEnumForm({
         onChange={(value) =>
           actions.updateModbusDataPointEnumHexMask(functionalProfileIndex, dataPointIndex, value || undefined)
         }
-        placeholder="Enter hex mask (e.g., 0xFF)"
+        placeholder="Enter hex mask (e.g., 00FF)"
         error={getError ? getError(`${fieldPathPrefix}.hexMask`) : undefined}
       />
       <ArrayField<EnumEntry>
@@ -49,6 +49,7 @@ export function ModbusDataPointEnumForm({
           actions.removeModbusDataPointEnumEntry(functionalProfileIndex, dataPointIndex, entryIndex)
         }
         emptyMessage="No enum entries added"
+        error={getError ? getError(`${fieldPathPrefix}.enumEntry`) : undefined}
         renderItem={(entry, entryIndex) => (
           <>
             <InputField

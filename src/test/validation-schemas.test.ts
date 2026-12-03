@@ -1,5 +1,3 @@
-import * as fs from "fs";
-import * as path from "path";
 import { z } from "zod";
 import { DeviceFrame } from "@/models";
 import { parseDevice } from "@/sections/device/device-mapper";
@@ -19,6 +17,7 @@ import { responseQuerySchema } from "@/sections/shared/response-query/response-q
 import { restApiServiceCallSchema } from "@/sections/shared/rest-api-service-call/rest-api-service-call-schema";
 import { dataPointDescriptionSchema } from "@/sections/functional-profile/data-point-list/data-point-list-schema";
 import { changeLogSchema } from "@/sections/shared/release-notes/release-notes-schema";
+import { readFixture } from "./support/xml-test-utils";
 
 // Unit tests for the zod schemas: what they reject, and the field path of each error. The forms look errors up
 // by these exact paths, so a wrong path means the error is never shown. These tests need no network access.
@@ -240,20 +239,17 @@ describe("Change log date", () => {
   });
 });
 
-// The paths below are the ones the forms build; each test breaks a sample from public/ and checks that whole-document
+// The paths below are the ones the forms build; each test breaks a fixture and checks that whole-document
 // validation reports the error at exactly that path, so the form can show it.
 describe("Form error paths", () => {
-  const readSample = (name: string) =>
-    fs.readFileSync(path.join(process.cwd(), "public", "ExtInterfaces", name), "utf-8");
-
-  async function deviceErrorPaths(sample: string, breakIt: (device: DeviceFrame) => void): Promise<string[]> {
-    const device = await parseDevice(readSample(sample));
+  async function deviceErrorPaths(fixture: string, breakIt: (device: DeviceFrame) => void): Promise<string[]> {
+    const device = await parseDevice(readFixture(fixture));
     breakIt(device);
     return Object.keys(validateDeviceFrame(device).fieldErrors ?? {});
   }
 
   it("messaging response query, JMESPath mappings and value mapping", async () => {
-    const paths = await deviceErrorPaths("SGr_00_mmmm_dddd_Shelly_HT_MQTT_V0.1.xml", (device) => {
+    const paths = await deviceErrorPaths("device/messaging.xml", (device) => {
       const configuration =
         device.interfaceList.messagingInterface!.functionalProfileList.functionalProfileListElement[0].dataPointList
           .dataPointListElement[0].messagingDataPointConfiguration;
@@ -276,7 +272,7 @@ describe("Form error paths", () => {
   });
 
   it("REST service call lists", async () => {
-    const paths = await deviceErrorPaths("SGr_00_0018_CLEMAP_EnergyMonitor_RestAPICloud_V1.1.xml", (device) => {
+    const paths = await deviceErrorPaths("device/rest-api.xml", (device) => {
       const serviceCall =
         device.interfaceList.restApiInterface!.restApiInterfaceDescription.restApiBearer!.restApiServiceCall;
       serviceCall.requestHeader = {};
@@ -291,7 +287,7 @@ describe("Form error paths", () => {
   });
 
   it("Modbus serial interface capability and master functions", async () => {
-    const rtuPaths = await deviceErrorPaths("SGr_00_0014_0000_WAGO_SmartMeter_V0.3.xml", (device) => {
+    const rtuPaths = await deviceErrorPaths("device/modbus-rtu.xml", (device) => {
       const capability =
         device.interfaceList.modbusInterface!.modbusInterfaceDescription.modbusRtu!.serialInterfaceCapability;
       capability.baudRatesSupported = [];
@@ -300,7 +296,7 @@ describe("Form error paths", () => {
     const rtuPrefix = "interfaceList.modbusInterface.modbusInterfaceDescription.modbusRtu.serialInterfaceCapability";
     expect(rtuPaths).toEqual([`${rtuPrefix}.baudRatesSupported`, `${rtuPrefix}.stopBitLenSupported[0]`]);
 
-    const masterPaths = await deviceErrorPaths("SGr_02_0033_0000_CTA_HeatPump_V1.0.0.xml", (device) => {
+    const masterPaths = await deviceErrorPaths("device/modbus-tcp.xml", (device) => {
       device.interfaceList.modbusInterface!.modbusInterfaceDescription.masterFunctionsSupportedList!.masterFunctionsSupported =
         [];
     });
@@ -310,7 +306,7 @@ describe("Form error paths", () => {
   });
 
   it("product enum in a data point", async () => {
-    const paths = await deviceErrorPaths("SGr_00_0016_dddd_ABB_B23_ModbusTCP_V0.4.xml", (device) => {
+    const paths = await deviceErrorPaths("device/modbus-tcp.xml", (device) => {
       device.interfaceList.modbusInterface!.functionalProfileList.functionalProfileListElement[0].dataPointList.dataPointListElement[0].dataPoint.dataType =
         { enum: { enumEntry: [{ literal: "" }], hexMask: "0xFF" } };
     });

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic device with a generic interface. -->
+<DeviceFrame xmlns="http://www.smartgridready.com/ns/V0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.smartgridready.com/ns/V0/ ../../SchemaDatabase/SGr/Product/Product.xsd">
+  <deviceName>Test Generic Device</deviceName>
+  <specificationOwnerIdentification>0</specificationOwnerIdentification>
+  <releaseNotes>
+    <state>Draft</state>
+  </releaseNotes>
+  <deviceInformation>
+    <deviceCategory>Generic</deviceCategory>
+    <isLocalControl>true</isLocalControl>
+  </deviceInformation>
+  <interfaceList>
+    <genericInterface>
+      <functionalProfileList>
+        <functionalProfileListElement>
+          <functionalProfile>
+            <functionalProfileName>Values</functionalProfileName>
+            <functionalProfileIdentification>
+              <specificationOwnerIdentification>0</specificationOwnerIdentification>
+              <functionalProfileCategory>DeviceInformation</functionalProfileCategory>
+              <functionalProfileType>Nameplate</functionalProfileType>
+              <levelOfOperation>2</levelOfOperation>
+              <versionNumber>
+                <primaryVersionNumber>1</primaryVersionNumber>
+                <secondaryVersionNumber>0</secondaryVersionNumber>
+                <subReleaseVersionNumber>0</subReleaseVersionNumber>
+              </versionNumber>
+            </functionalProfileIdentification>
+          </functionalProfile>
+          <genericAttributeList>
+            <genericAttributeListElement>
+              <name>ProfileAttribute</name>
+              <dataType>
+                <string/>
+              </dataType>
+              <value>test</value>
+              <unit>NONE</unit>
+            </genericAttributeListElement>
+          </genericAttributeList>
+          <dataPointList>
+            <dataPointListElement>
+              <dataPoint>
+                <dataPointName>SerialNumber</dataPointName>
+                <dataDirection>C</dataDirection>
+                <dataType>
+                  <string/>
+                </dataType>
+                <unit>NONE</unit>
+              </dataPoint>
+            </dataPointListElement>
+            <dataPointListElement>
+              <dataPoint>
+                <dataPointName>Temperature</dataPointName>
+                <dataDirection>R</dataDirection>
+                <dataType>
+                  <float32/>
+                </dataType>
+                <unit>DEGREES_CELSIUS</unit>
+              </dataPoint>
+            </dataPointListElement>
+          </dataPointList>
+        </functionalProfileListElement>
+      </functionalProfileList>
+    </genericInterface>
+  </interfaceList>
+</DeviceFrame>

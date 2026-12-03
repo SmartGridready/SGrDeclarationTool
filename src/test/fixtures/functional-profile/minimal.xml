@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic functional profile with only the required elements. -->
+<FunctionalProfileFrame xmlns="http://www.smartgridready.com/ns/V0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.smartgridready.com/ns/V0/ ../../SchemaDatabase/SGr/SGrIncluder.xsd">
+  <functionalProfile>
+      <functionalProfileIdentification>
+        <specificationOwnerIdentification>0</specificationOwnerIdentification>
+        <functionalProfileCategory>DeviceInformation</functionalProfileCategory>
+        <functionalProfileType>Minimal</functionalProfileType>
+        <levelOfOperation>m</levelOfOperation>
+        <versionNumber>
+          <primaryVersionNumber>1</primaryVersionNumber>
+          <secondaryVersionNumber>2</secondaryVersionNumber>
+          <subReleaseVersionNumber>3</subReleaseVersionNumber>
+        </versionNumber>
+      </functionalProfileIdentification>
+  </functionalProfile>
+</FunctionalProfileFrame>

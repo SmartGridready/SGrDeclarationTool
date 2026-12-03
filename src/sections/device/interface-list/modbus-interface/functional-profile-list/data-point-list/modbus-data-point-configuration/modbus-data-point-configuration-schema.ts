@@ -69,7 +69,10 @@ export const modbusDataPointConfigurationSchema = z
     registerType: registerTypeSchema("Register type").optional(),
     readRegisterType: registerTypeSchema("Read register type").optional(),
     writeRegisterType: registerTypeSchema("Write register type").optional(),
-    numberOfRegisters: z.number().int().positive({ message: "Number of registers must be positive" }),
+    numberOfRegisters: z
+      .number({ message: "Number of registers is required" })
+      .int()
+      .positive({ message: "Number of registers must be positive" }),
   })
   .superRefine((value, ctx) => {
     refineChoice(value, ctx, "address", "readAddress", "writeAddress", "Address");

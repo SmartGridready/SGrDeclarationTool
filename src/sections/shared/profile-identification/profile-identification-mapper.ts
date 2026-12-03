@@ -1,5 +1,11 @@
 import { FunctionalProfileIdentification, FunctionalProfileCategory, LevelOfOperation, VersionNumber } from "@/models";
-import { getStringValue, getTypedValue, getNumberValue, getFirstElement, Xml2JsObject } from "@/utils/mapper-utils";
+import {
+  getStringValue,
+  getFirstElement,
+  Xml2JsObject,
+  getRequiredTypedValue,
+  getRequiredNumberValue,
+} from "@/utils/mapper-utils";
 
 /**
  * Maps XML functionalProfileIdentification to FunctionalProfileIdentification model
@@ -7,13 +13,12 @@ import { getStringValue, getTypedValue, getNumberValue, getFirstElement, Xml2JsO
 export function mapProfileIdentification(identificationXml: Xml2JsObject | undefined): FunctionalProfileIdentification {
   const identification: FunctionalProfileIdentification = {
     specificationOwnerIdentification: getStringValue(identificationXml, "specificationOwnerIdentification"),
-    functionalProfileCategory: getTypedValue<FunctionalProfileCategory>(
+    functionalProfileCategory: getRequiredTypedValue<FunctionalProfileCategory>(
       identificationXml,
-      "functionalProfileCategory",
-      "Battery"
+      "functionalProfileCategory"
     ),
     functionalProfileType: getStringValue(identificationXml, "functionalProfileType"),
-    levelOfOperation: getTypedValue<LevelOfOperation>(identificationXml, "levelOfOperation", "1"),
+    levelOfOperation: getRequiredTypedValue<LevelOfOperation>(identificationXml, "levelOfOperation"),
     versionNumber: mapVersionNumber(getFirstElement(identificationXml, "versionNumber")),
   };
 
@@ -33,8 +38,8 @@ function mapVersionNumber(versionNumberXml: Xml2JsObject | undefined): VersionNu
   }
 
   return {
-    primaryVersionNumber: getNumberValue(versionNumberXml, "primaryVersionNumber", 0),
-    secondaryVersionNumber: getNumberValue(versionNumberXml, "secondaryVersionNumber", 0),
-    subReleaseVersionNumber: getNumberValue(versionNumberXml, "subReleaseVersionNumber", 0),
+    primaryVersionNumber: getRequiredNumberValue(versionNumberXml, "primaryVersionNumber"),
+    secondaryVersionNumber: getRequiredNumberValue(versionNumberXml, "secondaryVersionNumber"),
+    subReleaseVersionNumber: getRequiredNumberValue(versionNumberXml, "subReleaseVersionNumber"),
   };
 }

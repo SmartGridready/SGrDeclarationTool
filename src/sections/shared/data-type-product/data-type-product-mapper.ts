@@ -15,19 +15,20 @@ import {
  * The XML structure uses nested elements like <float64 /> instead of a string value
  */
 export function mapDataTypeProduct(dataTypeXml: Xml2JsObject | undefined): DataTypeProduct {
+  // A missing or unknown data type stays empty, so that validation reports it
   if (!dataTypeXml) {
-    return { float64: {} };
+    return {} as DataTypeProduct;
   }
 
   // Check for enum, bitmap, or json first
-  const enumXml = getFirstElement(dataTypeXml, "enum");
-  if (enumXml) {
-    return { enum: mapEnumProductDataType(enumXml) };
+  // An empty <enum/> is parsed as "", so check for the key rather than for an element object
+  if (dataTypeXml.enum !== undefined) {
+    return { enum: mapEnumProductDataType(getFirstElement(dataTypeXml, "enum") ?? {}) };
   }
 
-  const bitmapXml = getFirstElement(dataTypeXml, "bitmap");
-  if (bitmapXml) {
-    return { bitmap: mapBitmapProductDataType(bitmapXml) };
+  // An empty <bitmap/> is parsed as "", so check for the key rather than for an element object
+  if (dataTypeXml.bitmap !== undefined) {
+    return { bitmap: mapBitmapProductDataType(getFirstElement(dataTypeXml, "bitmap") ?? {}) };
   }
 
   // Check for json - it can be an empty element <json />
@@ -55,7 +56,7 @@ export function mapDataTypeProduct(dataTypeXml: Xml2JsObject | undefined): DataT
     string: { string: {} },
   };
 
-  return mapSimpleDataType(dataTypeXml, typeMap, { float64: {} });
+  return mapSimpleDataType(dataTypeXml, typeMap, {} as DataTypeProduct);
 }
 
 /**

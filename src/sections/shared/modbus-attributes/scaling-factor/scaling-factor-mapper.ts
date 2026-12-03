@@ -1,5 +1,5 @@
 import { ScalingFactor } from "@/models/generic";
-import { getNumberValue, Xml2JsObject } from "@/utils/mapper-utils";
+import { Xml2JsObject, getRequiredNumberValue } from "@/utils/mapper-utils";
 
 /**
  * Maps XML scalingFactor to ScalingFactor model
@@ -10,7 +10,7 @@ export function mapScalingFactor(scalingFactorXml: Xml2JsObject | undefined): Sc
   }
 
   return {
-    multiplicator: getNumberValue(scalingFactorXml, "multiplicator", 0),
-    powerof10: getNumberValue(scalingFactorXml, "powerof10", 0),
+    multiplicator: getRequiredNumberValue(scalingFactorXml, "multiplicator"),
+    powerof10: getRequiredNumberValue(scalingFactorXml, "powerof10"),
   };
 }

@@ -1,9 +1,15 @@
 import { RestApiDataPointConfiguration, RestApiDataType } from "@/models/product/rest-api-types";
-import { getTypedValue, getFirstElement, setOptionalField, Xml2JsObject } from "@/utils/mapper-utils";
+import { getRequiredTypedValue, getFirstElement, Xml2JsObject } from "@/utils/mapper-utils";
 import { mapRestApiServiceCall } from "@/sections/shared/rest-api-service-call/rest-api-service-call-mapper";
 
+const SERVICE_CALL_KEYS = ["restApiServiceCall", "restApiWriteServiceCall", "restApiReadServiceCall"] as const;
+
 /**
- * Maps XML restApiDataPointConfiguration to RestApiDataPointConfiguration model
+ * Maps XML restApiDataPointConfiguration to RestApiDataPointConfiguration model.
+ *
+ * The service calls are added in XML order: with both a write and a read call, the order of the keys is what tells
+ * Write-Read from Read-Write (see getConfigurationType). A configuration without any service call is kept, so that
+ * validation reports the missing call instead of the import silently dropping the configuration.
  */
 export function mapRestApiDataPointConfiguration(
   configurationXml: Xml2JsObject | undefined
@@ -12,90 +18,16 @@ export function mapRestApiDataPointConfiguration(
     return undefined;
   }
 
-  const dataType = getTypedValue<RestApiDataType>(configurationXml, "dataType", "JSON_string");
+  const config: Record<string, unknown> = {
+    dataType: getRequiredTypedValue<RestApiDataType>(configurationXml, "dataType"),
+  };
 
-  // Check for single service call configuration
-  const restApiServiceCallXml = getFirstElement(configurationXml, "restApiServiceCall");
-  if (restApiServiceCallXml) {
-    const restApiServiceCall = mapRestApiServiceCall(restApiServiceCallXml);
-    if (restApiServiceCall) {
-      return {
-        dataType,
-        restApiServiceCall,
-      };
+  // xml2js keeps the XML order of the element names as the order of the object's keys
+  for (const key of Object.keys(configurationXml)) {
+    if ((SERVICE_CALL_KEYS as readonly string[]).includes(key)) {
+      config[key] = mapRestApiServiceCall(getFirstElement(configurationXml, key));
     }
   }
 
-  // Check for write/read service call configuration
-  const restApiWriteServiceCallXml = getFirstElement(configurationXml, "restApiWriteServiceCall");
-  const restApiReadServiceCallXml = getFirstElement(configurationXml, "restApiReadServiceCall");
-
-  // Determine which comes first in XML to determine the primary configuration type
-  // This is important: Write-Read means write is primary, Read-Write means read is primary
-  // If both exist, the one that comes first in Object.keys determines the primary type
-  // (Modern JavaScript engines preserve insertion order for object keys, which matches XML order)
-  const keys = Object.keys(configurationXml);
-  const writeKeyIndex = keys.indexOf("restApiWriteServiceCall");
-  const readKeyIndex = keys.indexOf("restApiReadServiceCall");
-
-  const hasWrite = writeKeyIndex !== -1 && restApiWriteServiceCallXml !== undefined;
-  const hasRead = readKeyIndex !== -1 && restApiReadServiceCallXml !== undefined;
-  const bothExist = hasWrite && hasRead;
-
-  // Determine primary type based on order when both exist, or which one exists
-  let isWriteRead = false;
-  let isReadWrite = false;
-
-  if (bothExist) {
-    // Both exist: the one that comes first in keys determines primary type
-    isWriteRead = writeKeyIndex < readKeyIndex;
-    isReadWrite = readKeyIndex < writeKeyIndex;
-  } else if (hasWrite) {
-    // Only write exists: Write-Read configuration
-    isWriteRead = true;
-  } else if (hasRead) {
-    // Only read exists: Read-Write configuration
-    isReadWrite = true;
-  }
-
-  // Write-Read configuration (write is primary/required)
-  if (isWriteRead) {
-    const restApiWriteServiceCall = mapRestApiServiceCall(restApiWriteServiceCallXml);
-    if (restApiWriteServiceCall) {
-      const config: RestApiDataPointConfiguration = {
-        dataType,
-        restApiWriteServiceCall,
-      };
-
-      // Add optional read service call
-      if (restApiReadServiceCallXml) {
-        const restApiReadServiceCall = mapRestApiServiceCall(restApiReadServiceCallXml);
-        setOptionalField(config, "restApiReadServiceCall", restApiReadServiceCall);
-      }
-
-      return config;
-    }
-  }
-
-  // Read-Write configuration (read is primary/required)
-  if (isReadWrite) {
-    const restApiReadServiceCall = mapRestApiServiceCall(restApiReadServiceCallXml);
-    if (restApiReadServiceCall) {
-      const config: RestApiDataPointConfiguration = {
-        dataType,
-        restApiReadServiceCall,
-      };
-
-      // Add optional write service call
-      if (restApiWriteServiceCallXml) {
-        const restApiWriteServiceCall = mapRestApiServiceCall(restApiWriteServiceCallXml);
-        setOptionalField(config, "restApiWriteServiceCall", restApiWriteServiceCall);
-      }
-
-      return config;
-    }
-  }
-
-  // No valid configuration found
-  return undefined;
+  return config as unknown as RestApiDataPointConfiguration;
 }

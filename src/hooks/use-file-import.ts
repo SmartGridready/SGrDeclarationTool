@@ -5,7 +5,8 @@ import { SUCCESS_MESSAGES } from "@/constants/success-messages";
 
 /**
  * Hook for importing XML files with parsing and toast notifications.
- * @param options - Configuration with parser, success callback, and accept type
+ * @param options - Configuration with parser, success callback, and accept type. When onSuccess returns false, it has
+ * reported the outcome itself and the success message is not shown.
  * @returns Object with importFile function, input ref, and change handler
  */
 export function useFileImport<T>({
@@ -14,7 +15,7 @@ export function useFileImport<T>({
   accept = ".xml",
 }: {
   parser: (xmlString: string) => Promise<T>;
-  onSuccess: (data: T) => void;
+  onSuccess: (data: T, source: string) => boolean | void;
   accept?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -43,9 +44,10 @@ export function useFileImport<T>({
         const fileContent = await readFileAsText(file);
         const parsedData = await parser(fileContent);
 
-        onSuccess(parsedData);
+        const reported = onSuccess(parsedData, file.name) === false;
 
         toast.dismiss(loadingToast);
+        if (reported) return;
         toast.success(SUCCESS_MESSAGES.FILE_IMPORT.SUCCESS, {
           description: SUCCESS_MESSAGES.FILE_IMPORT.LOADED(file.name),
         });

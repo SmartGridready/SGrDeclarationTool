@@ -1,11 +1,11 @@
 import { ReleaseNotes, ChangeLog, ReleaseState } from "@/models";
 import {
-  getTypedValue,
   getOptionalStringValue,
   mapOptionalArray,
   getStringValue,
   setOptionalField,
   Xml2JsObject,
+  getRequiredTypedValue,
 } from "@/utils/mapper-utils";
 
 /**
@@ -13,7 +13,7 @@ import {
  */
 export function mapReleaseNotes(releaseNotesXml: Xml2JsObject | undefined): ReleaseNotes {
   const releaseNotes: ReleaseNotes = {
-    state: getTypedValue<ReleaseState>(releaseNotesXml, "state", "Draft"),
+    state: getRequiredTypedValue<ReleaseState>(releaseNotesXml, "state"),
   };
 
   // Map optional fields

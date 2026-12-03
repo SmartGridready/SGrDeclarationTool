@@ -73,6 +73,7 @@ export function GenericEditor<T>({ config }: GenericEditorProps<T>) {
   } = config;
 
   const resetValidation = useValidationStore((state) => state.resetValidation);
+  const setValidationAttempted = useValidationStore((state) => state.setValidationAttempted);
   const [showClearDialog, setShowClearDialog] = useState(false);
   const [showLoadEmptyDialog, setShowLoadEmptyDialog] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
@@ -85,9 +86,24 @@ export function GenericEditor<T>({ config }: GenericEditorProps<T>) {
 
   const data = getData();
 
-  const handleSetData = (newData: T) => {
+  /**
+   * Loads imported data and validates it right away. Imports keep invalid and missing values instead of replacing
+   * them, so when there are problems the fields are marked at once and a warning is shown.
+   * @returns false when a warning was shown instead of the success message
+   */
+  const handleSetData = (newData: T, source: string): boolean => {
     setData(newData);
-    resetValidation();
+    const result = validator(newData);
+    if (result.success) {
+      resetValidation();
+      return true;
+    }
+    setValidationAttempted(true);
+    toast.warning(INFO_MESSAGES.FILE_IMPORT.HAS_PROBLEMS, {
+      description: INFO_MESSAGES.FILE_IMPORT.PROBLEMS_FOUND(source, Object.keys(result.fieldErrors ?? {}).length || 1),
+      duration: 8000,
+    });
+    return false;
   };
 
   const { importFile, inputRef, handleFileChange, accept } = useFileImport({
@@ -204,9 +220,10 @@ export function GenericEditor<T>({ config }: GenericEditorProps<T>) {
 
       // Parse and set data
       const parsedData = await parser(xmlSource);
-      handleSetData(parsedData);
+      const valid = handleSetData(parsedData, selectedItem.identifier);
 
       toast.dismiss(loadingToast);
+      if (!valid) return;
       toast.success(SUCCESS_MESSAGES.FILE_IMPORT.SUCCESS, {
         description: `Imported ${selectedItem.identifier} from library`,
       });

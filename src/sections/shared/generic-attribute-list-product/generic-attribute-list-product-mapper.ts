@@ -5,7 +5,7 @@ import {
   GenericAttributeProductEnd,
   Units,
 } from "@/models";
-import { mapArray, getStringValue, getTypedValue, getFirstElement, Xml2JsObject } from "@/utils/mapper-utils";
+import { mapArray, getStringValue, getFirstElement, Xml2JsObject, getRequiredTypedValue } from "@/utils/mapper-utils";
 import { mapDataTypeProduct } from "@/sections/shared/data-type-product/data-type-product-mapper";
 
 /**
@@ -49,7 +49,7 @@ function mapGenericAttributeProduct(elementXml: Xml2JsObject): GenericAttributeP
     name,
     dataType: mapDataTypeProduct(dataTypeXml),
     value: getStringValue(elementXml, "value"),
-    unit: getTypedValue<Units>(elementXml, "unit", "NO_UNITS"),
+    unit: getRequiredTypedValue<Units>(elementXml, "unit"),
   };
 }
 
@@ -79,6 +79,6 @@ function mapGenericAttributeProductEnd(elementXml: Xml2JsObject): GenericAttribu
     name: getStringValue(elementXml, "name"),
     dataType: mapDataTypeProduct(dataTypeXml),
     value: getStringValue(elementXml, "value"),
-    unit: getTypedValue<Units>(elementXml, "unit", "NO_UNITS"),
+    unit: getRequiredTypedValue<Units>(elementXml, "unit"),
   };
 }

@@ -1,12 +1,12 @@
 import { DeviceInformation, DeviceCategory, TestState, LevelOfOperation, PowerSource, VersionNumber } from "@/models";
 import {
   getStringValue,
-  getTypedValue,
   getOptionalStringValue,
   getFirstElement,
-  getNumberValue,
   setOptionalField,
   Xml2JsObject,
+  getRequiredTypedValue,
+  getRequiredNumberValue,
 } from "@/utils/mapper-utils";
 import { mapAlternativeNames } from "@/sections/shared/alternative-names/alternative-names-mapper";
 import { mapLegibleDescription } from "@/sections/shared/legible-description/legible-description-mapper";
@@ -20,7 +20,7 @@ export function mapDeviceInformation(deviceInformationXml: Xml2JsObject | undefi
   }
 
   const deviceInformation: DeviceInformation = {
-    deviceCategory: getTypedValue<DeviceCategory>(deviceInformationXml, "deviceCategory", "SubMeterElectricity"),
+    deviceCategory: getRequiredTypedValue<DeviceCategory>(deviceInformationXml, "deviceCategory"),
     isLocalControl: getStringValue(deviceInformationXml, "isLocalControl") === "true",
   };
 
@@ -117,8 +117,8 @@ function mapVersionNumber(versionNumberXml: Xml2JsObject | undefined): VersionNu
   }
 
   return {
-    primaryVersionNumber: getNumberValue(versionNumberXml, "primaryVersionNumber", 0),
-    secondaryVersionNumber: getNumberValue(versionNumberXml, "secondaryVersionNumber", 0),
-    subReleaseVersionNumber: getNumberValue(versionNumberXml, "subReleaseVersionNumber", 0),
+    primaryVersionNumber: getRequiredNumberValue(versionNumberXml, "primaryVersionNumber"),
+    secondaryVersionNumber: getRequiredNumberValue(versionNumberXml, "secondaryVersionNumber"),
+    subReleaseVersionNumber: getRequiredNumberValue(versionNumberXml, "subReleaseVersionNumber"),
   };
 }

@@ -39,7 +39,7 @@ const enumSchema = z.object({
     .array(
       z.object({
         literal: z.string().min(1, "Literal is required"),
-        ordinal: z.number().int("Ordinal must be an integer"), // Required in EnumEntry (not optional like EnumEntryProductRecord)
+        ordinal: z.number({ message: "Ordinal is required" }).int("Ordinal must be an integer"), // Required in EnumEntry (not optional like EnumEntryProductRecord)
         description: z.string().optional(),
       })
     )

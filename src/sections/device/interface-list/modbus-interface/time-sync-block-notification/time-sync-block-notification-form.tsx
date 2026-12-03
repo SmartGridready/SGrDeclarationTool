@@ -96,7 +96,7 @@ function TimeSyncBlockNotificationItemForm({
           name={`${fieldPathPrefix}-firstAddress`}
           required={true}
           type="number"
-          value={notification.firstAddress.toString()}
+          value={notification.firstAddress?.toString() ?? ""}
           onChange={(value) =>
             timeSyncBlockNotificationActions.updateFirstAddress(notificationIndex, value ? parseInt(value, 10) : 0)
           }
@@ -111,7 +111,7 @@ function TimeSyncBlockNotificationItemForm({
           name={`${fieldPathPrefix}-size`}
           required={true}
           type="number"
-          value={notification.size.toString()}
+          value={notification.size?.toString() ?? ""}
           onChange={(value) =>
             timeSyncBlockNotificationActions.updateSize(notificationIndex, value ? parseInt(value, 10) : 1)
           }
@@ -140,7 +140,7 @@ function TimeSyncBlockNotificationItemForm({
           name={`${fieldPathPrefix}-timeToLiveMs`}
           required={true}
           type="number"
-          value={notification.timeToLiveMs.toString()}
+          value={notification.timeToLiveMs?.toString() ?? ""}
           onChange={(value) =>
             timeSyncBlockNotificationActions.updateTimeToLiveMs(notificationIndex, value ? parseInt(value, 10) : 1000)
           }

@@ -10,13 +10,13 @@ import {
   mapArray,
   mapOptionalArray,
   getStringValue,
-  getTypedValue,
   getOptionalNumberValue,
   getFirstElement,
   getOptionalStringValue,
   mapSimpleDataType,
   setOptionalField,
   Xml2JsObject,
+  getRequiredTypedValue,
 } from "@/utils/mapper-utils";
 import { mapLegibleDescription } from "@/sections/shared/legible-description/legible-description-mapper";
 import { mapAlternativeNames } from "@/sections/shared/alternative-names/alternative-names-mapper";
@@ -50,11 +50,12 @@ function mapDataPointElement(elementXml: Xml2JsObject): FunctionalProfileDataPoi
   if (!dpXml) {
     return {
       dataPoint: {
+        // The required values stay empty, so that validation reports them
         dataPointName: "",
-        dataDirection: "R",
-        presenceLevel: "M",
-        dataType: { float64: {} },
-        unit: "NO_UNITS",
+        dataDirection: undefined as unknown as DataDirectionFunctionalProfile,
+        presenceLevel: undefined as unknown as PresenceLevel,
+        dataType: {} as DataTypeFunctionalProfile,
+        unit: undefined as unknown as Units,
       },
     };
   }
@@ -62,10 +63,10 @@ function mapDataPointElement(elementXml: Xml2JsObject): FunctionalProfileDataPoi
   const dataPoint: FunctionalProfileDataPoint = {
     dataPoint: {
       dataPointName: getStringValue(dpXml, "dataPointName"),
-      dataDirection: getTypedValue<DataDirectionFunctionalProfile>(dpXml, "dataDirection", "R"),
-      presenceLevel: getTypedValue<PresenceLevel>(dpXml, "presenceLevel", "M"),
+      dataDirection: getRequiredTypedValue<DataDirectionFunctionalProfile>(dpXml, "dataDirection"),
+      presenceLevel: getRequiredTypedValue<PresenceLevel>(dpXml, "presenceLevel"),
       dataType: mapDataType(getFirstElement(dpXml, "dataType")),
-      unit: getTypedValue<Units>(dpXml, "unit", "NO_UNITS"),
+      unit: getRequiredTypedValue<Units>(dpXml, "unit"),
     },
   };
 
@@ -110,19 +111,20 @@ function mapDataPointElement(elementXml: Xml2JsObject): FunctionalProfileDataPoi
  * The XML structure uses nested elements like <float64 /> instead of a string value
  */
 function mapDataType(dataTypeXml: Xml2JsObject | undefined): DataTypeFunctionalProfile {
+  // A missing or unknown data type stays empty, so that validation reports it
   if (!dataTypeXml) {
-    return { float64: {} };
+    return {} as DataTypeFunctionalProfile;
   }
 
   // Check for enum, bitmap, or json first
-  const enumXml = getFirstElement(dataTypeXml, "enum");
-  if (enumXml) {
-    return { enum: mapEnumDataType(enumXml) };
+  // An empty <enum/> is parsed as "", so check for the key rather than for an element object
+  if (dataTypeXml.enum !== undefined) {
+    return { enum: mapEnumDataType(getFirstElement(dataTypeXml, "enum") ?? {}) };
   }
 
-  const bitmapXml = getFirstElement(dataTypeXml, "bitmap");
-  if (bitmapXml) {
-    return { bitmap: mapBitmapDataType(bitmapXml) };
+  // An empty <bitmap/> is parsed as "", so check for the key rather than for an element object
+  if (dataTypeXml.bitmap !== undefined) {
+    return { bitmap: mapBitmapDataType(getFirstElement(dataTypeXml, "bitmap") ?? {}) };
   }
 
   // Check for json - it can be an empty element <json />
@@ -151,7 +153,7 @@ function mapDataType(dataTypeXml: Xml2JsObject | undefined): DataTypeFunctionalP
     string: { string: {} },
   };
 
-  return mapSimpleDataType(dataTypeXml, typeMap, { float64: {} });
+  return mapSimpleDataType(dataTypeXml, typeMap, {} as DataTypeFunctionalProfile);
 }
 
 /**

@@ -18,7 +18,9 @@ interface ResponseQueryFormProps {
 }
 
 export function ResponseQueryForm({ responseQuery, actions, fieldPathPrefix, getError }: ResponseQueryFormProps) {
-  const hasQuery = responseQuery !== undefined && "query" in responseQuery;
+  // The query expression belongs to every type except JMESPathMapping. The field must not depend on whether
+  // a query is already set: a new response query, or one whose type was just changed, has none yet.
+  const showQueryField = responseQuery !== undefined && responseQuery.queryType !== "JMESPathMapping";
 
   return (
     <FormSection
@@ -43,8 +45,7 @@ export function ResponseQueryForm({ responseQuery, actions, fieldPathPrefix, get
             error={getError(`${fieldPathPrefix}.responseQuery.queryType`)}
           />
 
-          {/* Show query field for types that support it */}
-          {hasQuery && (
+          {showQueryField && (
             <TextareaField
               label="Query Expression"
               name={`${fieldPathPrefix}-responseQueryQuery`}

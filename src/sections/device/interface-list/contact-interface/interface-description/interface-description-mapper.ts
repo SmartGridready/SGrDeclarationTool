@@ -1,5 +1,5 @@
 import { ContactInterfaceDescription } from "@/models/product/contact-interface";
-import { getNumberValue, Xml2JsObject } from "@/utils/mapper-utils";
+import { Xml2JsObject, getRequiredNumberValue } from "@/utils/mapper-utils";
 
 /**
  * Maps XML contactInterfaceDescription to ContactInterfaceDescription model
@@ -10,8 +10,8 @@ export function mapContactInterfaceDescription(descriptionXml: Xml2JsObject | un
   }
 
   const description: ContactInterfaceDescription = {
-    numberOfContacts: getNumberValue(descriptionXml, "numberOfContacts"),
-    contactStabilisationTimeMs: getNumberValue(descriptionXml, "contactStabilisationTimeMs"),
+    numberOfContacts: getRequiredNumberValue(descriptionXml, "numberOfContacts"),
+    contactStabilisationTimeMs: getRequiredNumberValue(descriptionXml, "contactStabilisationTimeMs"),
   };
 
   return description;

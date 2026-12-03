@@ -50,7 +50,7 @@ const responseQuerySchema = createResponseQuerySchema({ allowEmptyQuery: false }
 // RestApiServiceCall schema
 export const restApiServiceCallSchema = z.object({
   requestHeader: headerListSchema.optional(),
-  requestMethod: z.enum(HTTP_METHOD_VALUES_ARRAY),
+  requestMethod: z.enum(HTTP_METHOD_VALUES_ARRAY, { message: "Request method is required" }),
   requestPath: z.string().optional(),
   requestQuery: parameterListSchema.optional(),
   requestForm: parameterListSchema.optional(),

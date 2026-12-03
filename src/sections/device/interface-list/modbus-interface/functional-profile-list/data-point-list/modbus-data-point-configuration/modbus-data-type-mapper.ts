@@ -3,13 +3,13 @@ import { Enum, BitmapProduct, EmptyType } from "@/models/generic";
 import {
   getFirstElement,
   getStringValue,
-  getNumberValue,
   getOptionalStringValue,
   getOptionalNumberValue,
   mapArray,
   mapSimpleDataType,
   setOptionalField,
   Xml2JsObject,
+  getRequiredNumberValue,
 } from "@/utils/mapper-utils";
 
 /**
@@ -17,8 +17,9 @@ import {
  * The XML structure uses nested elements like <float64 /> instead of a string value
  */
 export function mapModbusDataType(modbusDataTypeXml: Xml2JsObject | undefined): ModbusDataType {
+  // A missing or unknown data type stays empty, so that validation reports it
   if (!modbusDataTypeXml) {
-    return { float64: {} };
+    return {} as ModbusDataType;
   }
 
   // Check for boolean first (has special structure with trueValue/falseValue)
@@ -33,15 +34,15 @@ export function mapModbusDataType(modbusDataTypeXml: Xml2JsObject | undefined): 
   }
 
   // Check for enum
-  const enumXml = getFirstElement(modbusDataTypeXml, "enum");
-  if (enumXml) {
-    return { enum: mapModbusEnumDataType(enumXml) };
+  // An empty <enum/> is parsed as "", so check for the key rather than for an element object
+  if (modbusDataTypeXml.enum !== undefined) {
+    return { enum: mapModbusEnumDataType(getFirstElement(modbusDataTypeXml, "enum") ?? {}) };
   }
 
   // Check for bitmap
-  const bitmapXml = getFirstElement(modbusDataTypeXml, "bitmap");
-  if (bitmapXml) {
-    return { bitmap: mapModbusBitmapDataType(bitmapXml) };
+  // An empty <bitmap/> is parsed as "", so check for the key rather than for an element object
+  if (modbusDataTypeXml.bitmap !== undefined) {
+    return { bitmap: mapModbusBitmapDataType(getFirstElement(modbusDataTypeXml, "bitmap") ?? {}) };
   }
 
   // Map simple data types
@@ -60,7 +61,7 @@ export function mapModbusDataType(modbusDataTypeXml: Xml2JsObject | undefined): 
     string: { string: {} as EmptyType },
   };
 
-  return mapSimpleDataType(modbusDataTypeXml, typeMap, { float64: {} as EmptyType });
+  return mapSimpleDataType(modbusDataTypeXml, typeMap, {} as ModbusDataType);
 }
 
 /**
@@ -102,7 +103,7 @@ function mapModbusEnumDataType(enumXml: Xml2JsObject): Enum {
 function mapModbusEnumEntry(entryXml: Xml2JsObject) {
   const entry: { literal: string; ordinal: number; description?: string } = {
     literal: getStringValue(entryXml, "literal"),
-    ordinal: getNumberValue(entryXml, "ordinal", 0),
+    ordinal: getRequiredNumberValue(entryXml, "ordinal"),
   };
 
   // Map optional description

@@ -15,6 +15,7 @@ import {
   mapArray,
   setOptionalField,
   Xml2JsObject,
+  getRequiredTypedValue,
 } from "@/utils/mapper-utils";
 
 /**
@@ -138,7 +139,7 @@ export function mapMessagingInterfaceDescription(xml: Xml2JsObject | undefined):
   }
 
   const description: MessagingInterfaceDescription = {
-    platform: getStringValue(xml, "platform") as MessagingPlatformType,
+    platform: getRequiredTypedValue<MessagingPlatformType>(xml, "platform"),
     messageBrokerList: mapMessageBrokerList(getFirstElement(xml, "messageBrokerList")),
   };
 

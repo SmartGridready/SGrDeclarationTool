@@ -6,13 +6,13 @@ import {
   BitRank,
 } from "@/models/product/modbus-types";
 import {
-  getNumberValue,
   getOptionalNumberValue,
-  getTypedValue,
   getFirstElement,
   hasValue,
   setOptionalField,
   Xml2JsObject,
+  getRequiredNumberValue,
+  getRequiredTypedValue,
 } from "@/utils/mapper-utils";
 import { mapModbusDataType } from "./modbus-data-type-mapper";
 
@@ -25,11 +25,11 @@ function mapAddress(configurationXml: Xml2JsObject): ModbusDataPointAddress {
     (hasValue(configurationXml, "readAddress") || hasValue(configurationXml, "writeAddress"))
   ) {
     return {
-      readAddress: getNumberValue(configurationXml, "readAddress", 0),
-      writeAddress: getNumberValue(configurationXml, "writeAddress", 0),
+      readAddress: getRequiredNumberValue(configurationXml, "readAddress"),
+      writeAddress: getRequiredNumberValue(configurationXml, "writeAddress"),
     };
   }
-  return { address: getNumberValue(configurationXml, "address", 0) };
+  return { address: getRequiredNumberValue(configurationXml, "address") };
 }
 
 /**
@@ -41,11 +41,11 @@ function mapRegisterType(configurationXml: Xml2JsObject): ModbusDataPointRegiste
     (hasValue(configurationXml, "readRegisterType") || hasValue(configurationXml, "writeRegisterType"))
   ) {
     return {
-      readRegisterType: getTypedValue<RegisterType>(configurationXml, "readRegisterType", "HoldRegister"),
-      writeRegisterType: getTypedValue<RegisterType>(configurationXml, "writeRegisterType", "HoldRegister"),
+      readRegisterType: getRequiredTypedValue<RegisterType>(configurationXml, "readRegisterType"),
+      writeRegisterType: getRequiredTypedValue<RegisterType>(configurationXml, "writeRegisterType"),
     };
   }
-  return { registerType: getTypedValue<RegisterType>(configurationXml, "registerType", "HoldRegister") };
+  return { registerType: getRequiredTypedValue<RegisterType>(configurationXml, "registerType") };
 }
 
 /**
@@ -67,7 +67,7 @@ export function mapModbusDataPointConfiguration(
     modbusDataType: mapModbusDataType(modbusDataTypeXml),
     ...mapAddress(configurationXml),
     ...mapRegisterType(configurationXml),
-    numberOfRegisters: getNumberValue(configurationXml, "numberOfRegisters", 1),
+    numberOfRegisters: getRequiredNumberValue(configurationXml, "numberOfRegisters"),
   };
 
   // Map optional bitRank

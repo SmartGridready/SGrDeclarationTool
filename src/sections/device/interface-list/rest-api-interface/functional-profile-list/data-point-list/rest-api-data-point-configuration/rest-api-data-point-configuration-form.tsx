@@ -105,9 +105,9 @@ export function RestApiDataPointConfigurationForm({
               name={`${fieldPathPrefix}-configType`}
               required={true}
               options={CONFIG_TYPE_OPTIONS}
-              value={configType ?? "single"}
+              value={configType ?? ""}
               onChange={(value) => handleConfigTypeChange(value as ConfigType)}
-              error={getError(`${fieldPathPrefix}.configType`)}
+              error={getError(fieldPathPrefix)}
             />
           </FormGroup>
 

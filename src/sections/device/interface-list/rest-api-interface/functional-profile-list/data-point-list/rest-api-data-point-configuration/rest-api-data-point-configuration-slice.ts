@@ -1,26 +1,18 @@
-import { RestApiDataPointConfiguration, RestApiDataType } from "@/models/product/rest-api-types";
+import { RestApiDataPointConfiguration, RestApiDataType, RestApiServiceCall } from "@/models/product/rest-api-types";
+import { ConfigType, getConfigurationType } from "./rest-api-data-point-configuration-utils";
 import { RestApiDataPoint } from "@/models/product/rest-api-interface";
-import {
-  createSingleServiceCallSlice,
-  SingleServiceCallSlice,
-  isSingleServiceCallConfig,
-} from "./single-service-call/single-service-call-slice";
+import { createSingleServiceCallSlice, SingleServiceCallSlice } from "./single-service-call/single-service-call-slice";
 import {
   createWriteReadServiceCallSlice,
   WriteReadServiceCallSlice,
-  isWriteReadServiceCallConfig,
 } from "./write-read-service-call/write-read-service-call-slice";
 import {
   createReadWriteServiceCallSlice,
   ReadWriteServiceCallSlice,
-  isReadWriteServiceCallConfig,
 } from "./read-write-service-call/read-write-service-call-slice";
 
-/**
- * Configuration type for the data point
- */
-export const CONFIG_TYPE_VALUES = ["single", "writeRead", "readWrite"] as const;
-export type ConfigType = (typeof CONFIG_TYPE_VALUES)[number];
+export { CONFIG_TYPE_VALUES, getConfigurationType } from "./rest-api-data-point-configuration-utils";
+export type { ConfigType } from "./rest-api-data-point-configuration-utils";
 
 export interface RestApiDataPointConfigurationSlice
   extends SingleServiceCallSlice,
@@ -31,17 +23,6 @@ export interface RestApiDataPointConfigurationSlice
   removeConfiguration: () => void;
   updateDataType: (dataType: RestApiDataType) => void;
   setConfigurationType: (configType: ConfigType) => void;
-}
-
-/**
- * Determines the current configuration type based on the configuration structure
- */
-export function getConfigurationType(config: RestApiDataPointConfiguration | undefined): ConfigType | undefined {
-  if (!config) return undefined;
-  if (isSingleServiceCallConfig(config)) return "single";
-  if (isWriteReadServiceCallConfig(config)) return "writeRead";
-  if (isReadWriteServiceCallConfig(config)) return "readWrite";
-  return undefined;
 }
 
 /**
@@ -110,6 +91,12 @@ export function createRestApiDataPointConfigurationSlice<TState>(
         // Preserve dataType when switching
         const dataType = config.dataType;
 
+        // Between write-read and read-write, keep the existing service calls: only the primary changes
+        const { restApiWriteServiceCall: writeCall, restApiReadServiceCall: readCall } = config as {
+          restApiWriteServiceCall?: RestApiServiceCall;
+          restApiReadServiceCall?: RestApiServiceCall;
+        };
+
         switch (configType) {
           case "single":
             dataPoint.restApiDataPointConfiguration = {
@@ -120,20 +107,19 @@ export function createRestApiDataPointConfigurationSlice<TState>(
             };
             break;
           case "writeRead":
+            // Key order matters: the first service call is the primary one (see getConfigurationType)
             dataPoint.restApiDataPointConfiguration = {
               dataType,
-              restApiWriteServiceCall: {
-                requestMethod: "POST",
-              },
-            } as RestApiDataPointConfiguration;
+              restApiWriteServiceCall: writeCall ?? { requestMethod: "POST" },
+              ...(readCall && { restApiReadServiceCall: readCall }),
+            };
             break;
           case "readWrite":
             dataPoint.restApiDataPointConfiguration = {
               dataType,
-              restApiReadServiceCall: {
-                requestMethod: "GET",
-              },
-            } as RestApiDataPointConfiguration;
+              restApiReadServiceCall: readCall ?? { requestMethod: "GET" },
+              ...(writeCall && { restApiWriteServiceCall: writeCall }),
+            };
             break;
         }
       }),

@@ -1,5 +1,5 @@
 import { TimeSyncBlockNotification, RegisterType } from "@/models/product/modbus-types";
-import { getStringValue, getNumberValue, getTypedValue, Xml2JsObject } from "@/utils/mapper-utils";
+import { getStringValue, Xml2JsObject, getRequiredNumberValue, getRequiredTypedValue } from "@/utils/mapper-utils";
 
 /**
  * Maps XML timeSyncBlockNotification to TimeSyncBlockNotification model
@@ -13,9 +13,9 @@ export function mapTimeSyncBlockNotification(
 
   return {
     blockCacheIdentification: getStringValue(timeSyncBlockNotificationXml, "blockCacheIdentification"),
-    firstAddress: getNumberValue(timeSyncBlockNotificationXml, "firstAddress", 0),
-    size: getNumberValue(timeSyncBlockNotificationXml, "size", 1),
-    registerType: getTypedValue<RegisterType>(timeSyncBlockNotificationXml, "registerType", "HoldRegister"),
-    timeToLiveMs: getNumberValue(timeSyncBlockNotificationXml, "timeToLiveMs", 1000),
+    firstAddress: getRequiredNumberValue(timeSyncBlockNotificationXml, "firstAddress"),
+    size: getRequiredNumberValue(timeSyncBlockNotificationXml, "size"),
+    registerType: getRequiredTypedValue<RegisterType>(timeSyncBlockNotificationXml, "registerType"),
+    timeToLiveMs: getRequiredNumberValue(timeSyncBlockNotificationXml, "timeToLiveMs"),
   };
 }

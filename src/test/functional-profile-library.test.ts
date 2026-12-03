@@ -47,7 +47,7 @@ describe("Functional Profile Library Conversion and Validation", () => {
     // If there are any errors, fail the test with detailed information
     if (errors.length > 0) {
       const errorMessages = errors.map((e) => `  - ${e.identifier}: ${e.error}`).join("\n");
-      fail(`Failed to convert/validate ${errors.length} functional profile(s):\n${errorMessages}`);
+      throw new Error(`Failed to convert/validate ${errors.length} functional profile(s):\n${errorMessages}`);
     }
 
     // Test passes if all conversions and validations succeed

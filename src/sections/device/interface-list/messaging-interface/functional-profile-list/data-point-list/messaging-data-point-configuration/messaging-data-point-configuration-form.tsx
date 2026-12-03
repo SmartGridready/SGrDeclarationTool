@@ -34,7 +34,9 @@ export function MessagingDataPointConfigurationForm({
         ? "string"
         : "JSON_array" in configuration.messagingDataType
           ? "JSON_array"
-          : "JSON_object";
+          : "JSON_object" in configuration.messagingDataType
+            ? "JSON_object"
+            : "";
 
   const readCmdMessageSlice = actions.getReadCmdMessageSlice();
   const writeCmdMessageSlice = actions.getWriteCmdMessageSlice();

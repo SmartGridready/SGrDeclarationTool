@@ -94,7 +94,7 @@ export function getDataTypeStringValue(dataType: DataTypeFunctionalProfile): str
   if (isJsonDataType(dataType)) {
     return "json";
   }
-  return getSimpleTypeName(dataType) || "float64";
+  return getSimpleTypeName(dataType) ?? "";
 }
 
 /**

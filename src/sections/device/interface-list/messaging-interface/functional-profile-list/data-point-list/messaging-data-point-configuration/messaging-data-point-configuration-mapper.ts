@@ -13,8 +13,9 @@ import { mapMessagingValueMapping } from "@/sections/shared/messaging-value-mapp
  * Maps XML messagingDataType to MessagingDataType model
  */
 function mapMessagingDataType(xml: Xml2JsObject | undefined): MessagingDataType {
+  // A missing or unknown data type stays empty, so that validation reports it
   if (!xml) {
-    return { number: {} };
+    return {} as MessagingDataType;
   }
 
   if (xml.number !== undefined) {
@@ -30,7 +31,7 @@ function mapMessagingDataType(xml: Xml2JsObject | undefined): MessagingDataType 
     return { JSON_object: {} };
   }
 
-  return { number: {} };
+  return {} as MessagingDataType;
 }
 
 /**
@@ -220,7 +221,7 @@ function mapInMessage(xml: Xml2JsObject | undefined): InMessage | undefined {
 export function mapMessagingDataPointConfiguration(xml: Xml2JsObject | undefined): MessagingDataPointConfiguration {
   if (!xml) {
     return {
-      messagingDataType: { number: {} },
+      messagingDataType: {} as MessagingDataType,
     };
   }
 

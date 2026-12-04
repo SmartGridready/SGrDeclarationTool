@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local files
 issues.txt
+
+# Claude
+/.claude/*.local.json

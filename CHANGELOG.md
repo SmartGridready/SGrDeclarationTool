@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.24.3](https://github.com/SmartGridready/SGrDeclarationTool/compare/v0.24.2...v0.24.3) (2026-12-04)
+
 ### [0.24.2](https://github.com/SmartGridready/SGrDeclarationTool/compare/v0.24.1...v0.24.2) (2026-02-11)
 
 

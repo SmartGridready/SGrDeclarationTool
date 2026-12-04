@@ -1,10 +1,10 @@
 import { LegibleDescription, Language } from "@/models";
 import {
   getStringValue,
-  getTypedValue,
   getOptionalStringValue,
   setOptionalField,
   Xml2JsObject,
+  getRequiredTypedValue,
 } from "@/utils/mapper-utils";
 
 /**
@@ -24,7 +24,7 @@ export function mapLegibleDescriptionItem(itemXml: unknown): LegibleDescription 
   const xml = itemXml as Xml2JsObject | undefined;
   const legibleDescription: LegibleDescription = {
     textElement: getStringValue(xml, "textElement"),
-    language: getTypedValue<Language>(xml, "language", "en"),
+    language: getRequiredTypedValue<Language>(xml, "language"),
   };
 
   // Map optional URI

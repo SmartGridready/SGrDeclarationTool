@@ -3,6 +3,7 @@ import {
   createRestApiServiceCallSlice,
   RestApiServiceCallSlice,
 } from "@/sections/shared/rest-api-service-call/rest-api-service-call-slice";
+import { getConfigurationType } from "../rest-api-data-point-configuration-utils";
 
 export type SingleServiceCallSlice = RestApiServiceCallSlice;
 
@@ -12,7 +13,7 @@ export type SingleServiceCallSlice = RestApiServiceCallSlice;
 export function isSingleServiceCallConfig(
   config: RestApiDataPointConfiguration | undefined
 ): config is RestApiDataPointConfiguration & { restApiServiceCall: RestApiServiceCall } {
-  return config !== undefined && "restApiServiceCall" in config;
+  return getConfigurationType(config) === "single";
 }
 
 /**

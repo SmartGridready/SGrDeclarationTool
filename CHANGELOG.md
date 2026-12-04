@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.25.0](https://github.com/SmartGridready/SGrDeclarationTool/compare/v0.24.3...v0.25.0) (2026-12-04)
+
+
+### Features
+
+* added AI agent docs. ([9e65d9a](https://github.com/SmartGridready/SGrDeclarationTool/commit/9e65d9a6cf437d514ec3488e00e4d56fc92091ab))
+* closed validation gaps. ([aea3a9d](https://github.com/SmartGridready/SGrDeclarationTool/commit/aea3a9def6e53b036fb9c60f62cf761183036706))
+* **modbus:** support separate read and write addresses and register types ([78b2e68](https://github.com/SmartGridready/SGrDeclarationTool/commit/78b2e68920e76b70fa703560b53f7b926f8eb07d))
+
+
+### Bug Fixes
+
+* aligned editor implementation with current XML schema. ([f8d3b3c](https://github.com/SmartGridready/SGrDeclarationTool/commit/f8d3b3c836ed5ce2cd6ac8233abbcf94a1c777bc))
+* fixed XSL style sheets. ([3df3910](https://github.com/SmartGridready/SGrDeclarationTool/commit/3df39104e0ad1fedbe52e1251947388090fd7b68))
+* keep imported values and REST call order, flag problems on import ([3c0116f](https://github.com/SmartGridready/SGrDeclarationTool/commit/3c0116f8a9839b7474aea65e1540ff3bb05c320a))
+* write a data point's value before its unit, as the XSD requires ([bd1053b](https://github.com/SmartGridready/SGrDeclarationTool/commit/bd1053bf4f37491eb36aad8ad619f752ab2e274e))
+
+
+### Tests
+
+* replace public sample XMLs with synthetic fixtures validated against the XSD ([34bf836](https://github.com/SmartGridready/SGrDeclarationTool/commit/34bf836cb835df34f6b2887be1f84ecdf3f89de1))
+
 ### [0.24.3](https://github.com/SmartGridready/SGrDeclarationTool/compare/v0.24.2...v0.24.3) (2026-12-04)
 
 ### [0.24.2](https://github.com/SmartGridready/SGrDeclarationTool/compare/v0.24.1...v0.24.2) (2026-02-11)

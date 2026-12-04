@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Synthetic Modbus RTU device with only the required elements outside the serial interface. Covers the RTU
+  parameters (fixed values and variables) and the serial interface capability lists.
+-->
+<DeviceFrame xmlns="http://www.smartgridready.com/ns/V0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.smartgridready.com/ns/V0/ ../../SchemaDatabase/SGr/Product/Product.xsd">
+  <deviceName>Test Modbus RTU Device</deviceName>
+  <specificationOwnerIdentification>0</specificationOwnerIdentification>
+  <releaseNotes>
+    <state>Draft</state>
+  </releaseNotes>
+  <deviceInformation>
+    <deviceCategory>SubMeterElectricity</deviceCategory>
+    <isLocalControl>true</isLocalControl>
+  </deviceInformation>
+  <interfaceList>
+    <modbusInterface>
+      <modbusInterfaceDescription>
+        <modbusInterfaceSelection>RTU</modbusInterfaceSelection>
+        <modbusRtu>
+          <slaveAddr>{{slave_id}}</slaveAddr>
+          <portName>/dev/ttyUSB0</portName>
+          <baudRateSelected>19200</baudRateSelected>
+          <byteLenSelected>8</byteLenSelected>
+          <paritySelected>{{parity}}</paritySelected>
+          <stopBitLenSelected>1.5</stopBitLenSelected>
+          <serialInterfaceCapability>
+            <baudRatesSupported>9600</baudRatesSupported>
+            <baudRatesSupported>19200</baudRatesSupported>
+            <byteLenSupported>7</byteLenSupported>
+            <byteLenSupported>8</byteLenSupported>
+            <paritySupported>EVEN</paritySupported>
+            <paritySupported>NONE</paritySupported>
+            <stopBitLenSupported>1</stopBitLenSupported>
+            <stopBitLenSupported>2</stopBitLenSupported>
+          </serialInterfaceCapability>
+        </modbusRtu>
+        <firstRegisterAddressIsOne>true</firstRegisterAddressIsOne>
+        <bitOrder>BigEndian</bitOrder>
+      </modbusInterfaceDescription>
+      <functionalProfileList>
+        <functionalProfileListElement>
+          <functionalProfile>
+            <functionalProfileName>ActivePower</functionalProfileName>
+            <functionalProfileIdentification>
+              <specificationOwnerIdentification>0</specificationOwnerIdentification>
+              <functionalProfileCategory>Metering</functionalProfileCategory>
+              <functionalProfileType>ActivePowerAC</functionalProfileType>
+              <levelOfOperation>1</levelOfOperation>
+              <versionNumber>
+                <primaryVersionNumber>1</primaryVersionNumber>
+                <secondaryVersionNumber>0</secondaryVersionNumber>
+                <subReleaseVersionNumber>0</subReleaseVersionNumber>
+              </versionNumber>
+            </functionalProfileIdentification>
+          </functionalProfile>
+          <dataPointList>
+            <dataPointListElement>
+              <dataPoint>
+                <dataPointName>ActivePowerACtot</dataPointName>
+                <dataDirection>R</dataDirection>
+                <dataType>
+                  <float32/>
+                </dataType>
+                <unit>KILOWATTS</unit>
+              </dataPoint>
+              <modbusDataPointConfiguration>
+                <modbusDataType>
+                  <int32/>
+                </modbusDataType>
+                <address>20</address>
+                <registerType>HoldRegister</registerType>
+                <numberOfRegisters>2</numberOfRegisters>
+              </modbusDataPointConfiguration>
+            </dataPointListElement>
+          </dataPointList>
+        </functionalProfileListElement>
+      </functionalProfileList>
+    </modbusInterface>
+  </interfaceList>
+</DeviceFrame>

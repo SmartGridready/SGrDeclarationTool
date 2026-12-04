@@ -17,18 +17,30 @@ export function buildModbusDataPointConfiguration(
     const errorMessage = firstError?.message || "Validation failed for modbus data point configuration";
     throw new Error(errorMessage);
   }
+  // XSD sequence: modbusDataType, (address | readAddress, writeAddress), bitRank?,
+  // (registerType | readRegisterType, writeRegisterType), numberOfRegisters
   const configurationXml: Record<string, unknown> = {
     modbusDataType: wrapInArray(buildModbusDataType(configuration.modbusDataType)),
-    address: wrapInArray(configuration.address),
   };
 
-  // Include optional bitRank (must come after address, before registerType)
+  if ("address" in configuration) {
+    configurationXml.address = wrapInArray(configuration.address);
+  } else {
+    configurationXml.readAddress = wrapInArray(configuration.readAddress);
+    configurationXml.writeAddress = wrapInArray(configuration.writeAddress);
+  }
+
   if (configuration.bitRank !== undefined) {
     configurationXml.bitRank = wrapInArray(configuration.bitRank);
   }
 
-  // Required fields (must come after bitRank)
-  configurationXml.registerType = wrapInArray(configuration.registerType);
+  if ("registerType" in configuration) {
+    configurationXml.registerType = wrapInArray(configuration.registerType);
+  } else {
+    configurationXml.readRegisterType = wrapInArray(configuration.readRegisterType);
+    configurationXml.writeRegisterType = wrapInArray(configuration.writeRegisterType);
+  }
+
   configurationXml.numberOfRegisters = wrapInArray(configuration.numberOfRegisters);
 
   return configurationXml;

@@ -12,6 +12,7 @@ import {
   getStringValue,
   getOptionalStringValue,
   getOptionalTypedValue,
+  getRequiredTypedValue,
   getFirstElement,
   setOptionalField,
   mapArray,
@@ -161,14 +162,9 @@ export function mapRestApiServiceCall(serviceCallXml: Xml2JsObject | undefined):
     return undefined;
   }
 
-  // requestMethod is required
-  const requestMethod = getOptionalTypedValue<HttpMethod>(serviceCallXml, "requestMethod");
-  if (!requestMethod) {
-    return undefined;
-  }
-
+  // requestMethod is required; when it is missing, validation reports it
   const serviceCall: RestApiServiceCall = {
-    requestMethod,
+    requestMethod: getRequiredTypedValue<HttpMethod>(serviceCallXml, "requestMethod"),
   };
 
   // Map optional requestHeader (must come before requestMethod in XML)

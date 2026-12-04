@@ -41,7 +41,7 @@ export function ScalingFactorForm({
             name="scalingFactorMultiplicator"
             required={true}
             type="number"
-            value={scalingFactor.multiplicator.toString()}
+            value={scalingFactor.multiplicator?.toString() ?? ""}
             onChange={(value) => actions.updateMultiplicator(value ? parseFloat(value) : 0)}
             placeholder="Enter multiplicator"
             error={getError(fieldPath("multiplicator"))}
@@ -51,7 +51,7 @@ export function ScalingFactorForm({
             name="scalingFactorPowerOf10"
             required={true}
             type="number"
-            value={scalingFactor.powerof10.toString()}
+            value={scalingFactor.powerof10?.toString() ?? ""}
             onChange={(value) => actions.updatePowerOf10(value ? parseFloat(value) : 0)}
             placeholder="Enter power of 10"
             error={getError(fieldPath("powerof10"))}

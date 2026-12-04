@@ -10,13 +10,13 @@ import {
   mapArray,
   mapOptionalArray,
   getStringValue,
-  getTypedValue,
   getOptionalNumberValue,
   getFirstElement,
   getOptionalStringValue,
   mapSimpleDataType,
   setOptionalField,
   Xml2JsObject,
+  getRequiredTypedValue,
 } from "@/utils/mapper-utils";
 import { mapLegibleDescription } from "@/sections/shared/legible-description/legible-description-mapper";
 import { mapAlternativeNames } from "@/sections/shared/alternative-names/alternative-names-mapper";
@@ -50,11 +50,12 @@ function mapDataPointElement(elementXml: Xml2JsObject): FunctionalProfileDataPoi
   if (!dpXml) {
     return {
       dataPoint: {
+        // The required values stay empty, so that validation reports them
         dataPointName: "",
-        dataDirection: "R",
-        presenceLevel: "M",
-        dataType: { float64: {} },
-        unit: "NO_UNITS",
+        dataDirection: undefined as unknown as DataDirectionFunctionalProfile,
+        presenceLevel: undefined as unknown as PresenceLevel,
+        dataType: {} as DataTypeFunctionalProfile,
+        unit: undefined as unknown as Units,
       },
     };
   }
@@ -62,10 +63,10 @@ function mapDataPointElement(elementXml: Xml2JsObject): FunctionalProfileDataPoi
   const dataPoint: FunctionalProfileDataPoint = {
     dataPoint: {
       dataPointName: getStringValue(dpXml, "dataPointName"),
-      dataDirection: getTypedValue<DataDirectionFunctionalProfile>(dpXml, "dataDirection", "R"),
-      presenceLevel: getTypedValue<PresenceLevel>(dpXml, "presenceLevel", "M"),
+      dataDirection: getRequiredTypedValue<DataDirectionFunctionalProfile>(dpXml, "dataDirection"),
+      presenceLevel: getRequiredTypedValue<PresenceLevel>(dpXml, "presenceLevel"),
       dataType: mapDataType(getFirstElement(dpXml, "dataType")),
-      unit: getTypedValue<Units>(dpXml, "unit", "NO_UNITS"),
+      unit: getRequiredTypedValue<Units>(dpXml, "unit"),
     },
   };
 
@@ -110,19 +111,20 @@ function mapDataPointElement(elementXml: Xml2JsObject): FunctionalProfileDataPoi
  * The XML structure uses nested elements like <float64 /> instead of a string value
  */
 function mapDataType(dataTypeXml: Xml2JsObject | undefined): DataTypeFunctionalProfile {
+  // A missing or unknown data type stays empty, so that validation reports it
   if (!dataTypeXml) {
-    return { float64: {} };
+    return {} as DataTypeFunctionalProfile;
   }
 
   // Check for enum, bitmap, or json first
-  const enumXml = getFirstElement(dataTypeXml, "enum");
-  if (enumXml) {
-    return { enum: mapEnumDataType(enumXml) };
+  // An empty <enum/> is parsed as "", so check for the key rather than for an element object
+  if (dataTypeXml.enum !== undefined) {
+    return { enum: mapEnumDataType(getFirstElement(dataTypeXml, "enum") ?? {}) };
   }
 
-  const bitmapXml = getFirstElement(dataTypeXml, "bitmap");
-  if (bitmapXml) {
-    return { bitmap: mapBitmapDataType(bitmapXml) };
+  // An empty <bitmap/> is parsed as "", so check for the key rather than for an element object
+  if (dataTypeXml.bitmap !== undefined) {
+    return { bitmap: mapBitmapDataType(getFirstElement(dataTypeXml, "bitmap") ?? {}) };
   }
 
   // Check for json - it can be an empty element <json />
@@ -151,7 +153,7 @@ function mapDataType(dataTypeXml: Xml2JsObject | undefined): DataTypeFunctionalP
     string: { string: {} },
   };
 
-  return mapSimpleDataType(dataTypeXml, typeMap, { float64: {} });
+  return mapSimpleDataType(dataTypeXml, typeMap, {} as DataTypeFunctionalProfile);
 }
 
 /**
@@ -213,23 +215,35 @@ function mapBitmapEntry(entryXml: Xml2JsObject): BitmapEntryFunctionalProfile {
 function mapJsonDataType(jsonXml: Xml2JsObject): JSonOutputFunctionalProfile {
   const jsonOutput: JSonOutputFunctionalProfile = {};
 
-  // Map optional items array
-  setOptionalField(jsonOutput, "items", mapOptionalArray(jsonXml, "items", mapJsonItem));
+  setOptionalField(jsonOutput, "items", mapJsonItems(jsonXml));
 
   return jsonOutput;
 }
 
 /**
- * Maps XML json item (array or element) to JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile
+ * Maps the XSD choice `(array | elem)*` to the model's `items` list.
+ *
+ * xml2js groups children by element name, so the document order between `array` and `elem`
+ * siblings is not available: elements are listed first, then arrays.
+ * `items` children are still read because earlier versions of this tool exported that (non-XSD) element.
  */
-function mapJsonItem(itemXml: Xml2JsObject): JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile {
-  // Check if it's an array (has name property)
-  if (itemXml.name !== undefined) {
-    return mapJsonArray(itemXml);
-  }
+function mapJsonItems(xml: Xml2JsObject): (JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile)[] | undefined {
+  const items = [
+    ...(mapOptionalArray(xml, "elem", mapJsonElement) ?? []),
+    // An empty <array/> (no name, no children) is parsed as "" rather than an object
+    ...((Array.isArray(xml.array) ? xml.array : []) as unknown[]).map((arrayXml) =>
+      typeof arrayXml === "object" && arrayXml !== null ? mapJsonArray(arrayXml as Xml2JsObject) : {}
+    ),
+    ...(mapOptionalArray(xml, "items", mapLegacyJsonItem) ?? []),
+  ];
+  return items.length > 0 ? items : undefined;
+}
 
-  // Otherwise it's an element (has key property)
-  return mapJsonElement(itemXml);
+/**
+ * Maps an `items` element exported by earlier versions of this tool: an element has a key.
+ */
+function mapLegacyJsonItem(itemXml: Xml2JsObject): JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile {
+  return itemXml.key !== undefined ? mapJsonElement(itemXml) : mapJsonArray(itemXml);
 }
 
 /**
@@ -240,7 +254,7 @@ function mapJsonArray(arrayXml: Xml2JsObject): JSonArrayOutputFunctionalProfile 
 
   // Map optional fields
   setOptionalField(array, "name", getOptionalStringValue(arrayXml, "name"));
-  setOptionalField(array, "items", mapOptionalArray(arrayXml, "items", mapJsonItem));
+  setOptionalField(array, "items", mapJsonItems(arrayXml));
 
   return array;
 }

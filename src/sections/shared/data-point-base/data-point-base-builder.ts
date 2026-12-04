@@ -50,15 +50,16 @@ export function buildDataPointDescription(description: DataPointDescription): Re
     throw new Error(errorMessage);
   }
 
+  // Keys are inserted in XSD order: the optional value comes between dataType and unit
   const descriptionXml: Record<string, unknown> = {
     dataPointName: wrapInArray(description.dataPointName),
     dataDirection: wrapInArray(description.dataDirection),
     dataType: wrapInArray(buildDataTypeProduct(description.dataType)),
-    unit: wrapInArray(description.unit),
   };
+  setOptionalXmlField(descriptionXml, "value", description.value);
+  descriptionXml.unit = wrapInArray(description.unit);
 
   // Include optional fields
-  setOptionalXmlField(descriptionXml, "value", description.value);
   setOptionalXmlField(descriptionXml, "arrayLength", description.arrayLength);
   setOptionalXmlField(descriptionXml, "minimumValue", description.minimumValue);
   setOptionalXmlField(descriptionXml, "maximumValue", description.maximumValue);

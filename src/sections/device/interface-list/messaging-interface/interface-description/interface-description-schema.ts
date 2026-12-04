@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { MessagingInterfaceDescription, MESSAGING_PLATFORM_TYPE_VALUES } from "@/models/product/messaging-types";
-import { ValidationResult, validateWithSchema } from "@/utils/validation-utils";
+import { ValidationResult, choiceSchema, validateWithSchema } from "@/utils/validation-utils";
 
 /**
  * MessagingInterfaceDescription validation schemas and validators
@@ -44,10 +44,13 @@ const clientCertificateAuthenticationSchema = z.object({
 });
 
 // MessageBrokerAuthentication schema (union)
-const messageBrokerAuthenticationSchema = z.union([
-  z.object({ basicAuthentication: basicAuthenticationSchema }),
-  z.object({ clientCertificateAuthentication: clientCertificateAuthenticationSchema }),
-]);
+const messageBrokerAuthenticationSchema = choiceSchema(
+  {
+    basicAuthentication: basicAuthenticationSchema,
+    clientCertificateAuthentication: clientCertificateAuthenticationSchema,
+  },
+  "Authentication"
+);
 
 // MessagingInterfaceDescription schema
 export const messagingInterfaceDescriptionSchema = z.object({

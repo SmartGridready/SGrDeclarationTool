@@ -13,12 +13,18 @@ export const timeSyncBlockNotificationSchema = z.object({
   blockCacheIdentification: z
     .string({ message: "Block cache identification is required" })
     .min(1, "Block cache identification cannot be empty"),
-  firstAddress: z.number().int().nonnegative({ message: "First address must be non-negative" }),
-  size: z.number().int().positive({ message: "Size must be positive" }),
+  firstAddress: z
+    .number({ message: "First address is required" })
+    .int()
+    .nonnegative({ message: "First address must be non-negative" }),
+  size: z.number({ message: "Size is required" }).int().positive({ message: "Size must be positive" }),
   registerType: z.enum(REGISTER_TYPE_VALUES_ARRAY, {
     message: "Register type is required",
   }),
-  timeToLiveMs: z.number().int().positive({ message: "Time to live must be positive" }),
+  timeToLiveMs: z
+    .number({ message: "Time to live is required" })
+    .int()
+    .positive({ message: "Time to live must be positive" }),
 });
 
 // Type exports for TypeScript inference

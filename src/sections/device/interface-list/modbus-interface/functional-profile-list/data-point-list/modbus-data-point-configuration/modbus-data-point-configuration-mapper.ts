@@ -1,13 +1,52 @@
-import { ModbusDataPointConfiguration, RegisterType, BitRank } from "@/models/product/modbus-types";
 import {
-  getNumberValue,
+  ModbusDataPointConfiguration,
+  ModbusDataPointAddress,
+  ModbusDataPointRegisterType,
+  RegisterType,
+  BitRank,
+} from "@/models/product/modbus-types";
+import {
   getOptionalNumberValue,
-  getTypedValue,
   getFirstElement,
+  hasValue,
   setOptionalField,
   Xml2JsObject,
+  getRequiredNumberValue,
+  getRequiredTypedValue,
 } from "@/utils/mapper-utils";
 import { mapModbusDataType } from "./modbus-data-type-mapper";
+
+/**
+ * Maps the XSD choice `address | (readAddress, writeAddress)`.
+ */
+function mapAddress(configurationXml: Xml2JsObject): ModbusDataPointAddress {
+  if (
+    !hasValue(configurationXml, "address") &&
+    (hasValue(configurationXml, "readAddress") || hasValue(configurationXml, "writeAddress"))
+  ) {
+    return {
+      readAddress: getRequiredNumberValue(configurationXml, "readAddress"),
+      writeAddress: getRequiredNumberValue(configurationXml, "writeAddress"),
+    };
+  }
+  return { address: getRequiredNumberValue(configurationXml, "address") };
+}
+
+/**
+ * Maps the XSD choice `registerType | (readRegisterType, writeRegisterType)`.
+ */
+function mapRegisterType(configurationXml: Xml2JsObject): ModbusDataPointRegisterType {
+  if (
+    !hasValue(configurationXml, "registerType") &&
+    (hasValue(configurationXml, "readRegisterType") || hasValue(configurationXml, "writeRegisterType"))
+  ) {
+    return {
+      readRegisterType: getRequiredTypedValue<RegisterType>(configurationXml, "readRegisterType"),
+      writeRegisterType: getRequiredTypedValue<RegisterType>(configurationXml, "writeRegisterType"),
+    };
+  }
+  return { registerType: getRequiredTypedValue<RegisterType>(configurationXml, "registerType") };
+}
 
 /**
  * Maps XML modbusDataPointConfiguration to ModbusDataPointConfiguration model
@@ -26,9 +65,9 @@ export function mapModbusDataPointConfiguration(
 
   const configuration: ModbusDataPointConfiguration = {
     modbusDataType: mapModbusDataType(modbusDataTypeXml),
-    address: getNumberValue(configurationXml, "address", 0),
-    registerType: getTypedValue<RegisterType>(configurationXml, "registerType", "HoldRegister"),
-    numberOfRegisters: getNumberValue(configurationXml, "numberOfRegisters", 1),
+    ...mapAddress(configurationXml),
+    ...mapRegisterType(configurationXml),
+    numberOfRegisters: getRequiredNumberValue(configurationXml, "numberOfRegisters"),
   };
 
   // Map optional bitRank

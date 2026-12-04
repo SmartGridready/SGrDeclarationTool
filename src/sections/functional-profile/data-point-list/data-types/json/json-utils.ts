@@ -11,7 +11,8 @@ import { createEmptyJsonElement } from "@/utils/factory-utils";
 export function isJsonArray(
   item: JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile
 ): item is JSonArrayOutputFunctionalProfile {
-  return "name" in item;
+  // Only elements have a key: the name of an array is optional in the XSD
+  return !("key" in item);
 }
 
 /**

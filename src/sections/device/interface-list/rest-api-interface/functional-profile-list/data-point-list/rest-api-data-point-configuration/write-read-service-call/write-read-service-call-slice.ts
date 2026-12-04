@@ -4,6 +4,7 @@ import {
   createRestApiServiceCallSlice,
   RestApiServiceCallSlice,
 } from "@/sections/shared/rest-api-service-call/rest-api-service-call-slice";
+import { getConfigurationType } from "../rest-api-data-point-configuration-utils";
 
 /**
  * Slice interface for write service call operations.
@@ -119,7 +120,7 @@ export function isWriteReadServiceCallConfig(
   restApiWriteServiceCall: RestApiServiceCall;
   restApiReadServiceCall?: RestApiServiceCall;
 } {
-  return config !== undefined && "restApiWriteServiceCall" in config && !("restApiServiceCall" in config);
+  return getConfigurationType(config) === "writeRead";
 }
 
 /**

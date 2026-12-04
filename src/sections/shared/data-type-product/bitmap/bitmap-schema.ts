@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BitmapProduct } from "@/models";
 import { ValidationResult, validateWithSchema } from "@/utils/validation-utils";
+import { hexBinarySchema } from "@/utils/xsd-schema-utils";
 
 /**
  * Bitmap Product validation schemas and validators
@@ -10,7 +11,7 @@ import { ValidationResult, validateWithSchema } from "@/utils/validation-utils";
 // Bitmap Entry Product Schema
 export const bitmapEntryProductSchema = z.object({
   literal: z.string({ message: "Literal is required" }).min(1, "Literal cannot be empty"),
-  hexMask: z.string({ message: "Hex mask is required" }).min(1, "Hex mask cannot be empty"),
+  hexMask: hexBinarySchema.min(1, "Hex mask cannot be empty"),
   description: z.string().optional(),
 });
 

@@ -193,3 +193,26 @@ export function mapSimpleDataType<T>(
 
   return defaultValue;
 }
+
+/**
+ * Extracts a required value. When the element is missing the result is `undefined`, although the model type says
+ * the value is always present: imported XML may lack it, and inventing a value would hide that. Validation then
+ * reports the field as required, like it reports an invalid value.
+ * @param xml - The XML object
+ * @param field - The field name to extract
+ * @returns The typed value, or undefined (typed as T) when it is missing
+ */
+export function getRequiredTypedValue<T>(xml: Xml2JsObject | undefined, field: string): T {
+  return getOptionalTypedValue<T>(xml, field) as T;
+}
+
+/**
+ * Extracts a required number. Like getRequiredTypedValue, a missing or non-numeric value gives `undefined`
+ * (typed as number), so that validation reports it.
+ * @param xml - The XML object
+ * @param field - The field name to extract
+ * @returns The parsed number, or undefined (typed as number) when it is missing
+ */
+export function getRequiredNumberValue(xml: Xml2JsObject | undefined, field: string): number {
+  return getOptionalNumberValue(xml, field) as number;
+}

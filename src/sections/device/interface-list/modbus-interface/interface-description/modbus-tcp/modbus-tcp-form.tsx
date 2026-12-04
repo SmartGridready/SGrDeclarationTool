@@ -63,7 +63,7 @@ export function ModbusTcpForm() {
             required={false}
             type="text"
             value={modbusTcp.timeout || ""}
-            onChange={(value) => store.updateTimeout(value)}
+            onChange={(value) => store.updateTimeout(value || undefined)}
             placeholder="Enter timeout (optional)"
             error={getError(fieldPath("timeout"))}
           />

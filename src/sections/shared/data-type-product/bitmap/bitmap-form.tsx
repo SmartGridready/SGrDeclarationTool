@@ -33,6 +33,7 @@ export function DataTypeProductBitmapForm({
         onAdd={() => actions.addEmptyBitmapEntry()}
         onRemove={(entryIndex) => actions.removeBitmapEntry(entryIndex)}
         emptyMessage="No bitmap entries added"
+        error={getError ? getError(`${fieldPathPrefix}.bitmap.bitmapEntry`) : undefined}
         renderItem={(entry, entryIndex) => (
           <>
             <InputField
@@ -49,7 +50,7 @@ export function DataTypeProductBitmapForm({
               name={`${fieldPathPrefix}-${entryIndex}-hexMask`}
               value={entry.hexMask}
               onChange={(value) => actions.updateBitmapEntryHexMask(entryIndex, value)}
-              placeholder="Enter hex mask (e.g., 0xFF)"
+              placeholder="Enter hex mask (e.g., 00FF)"
               required={true}
               error={getError ? getError(`${fieldPathPrefix}.bitmap.bitmapEntry[${entryIndex}].hexMask`) : undefined}
             />

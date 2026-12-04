@@ -82,7 +82,7 @@ export function getModbusDataTypeStringValue(dataType: ModbusDataType): string {
   if (isModbusBooleanDataType(dataType)) return "boolean";
   if (isModbusEnumDataType(dataType)) return "enum";
   if (isModbusBitmapDataType(dataType)) return "bitmap";
-  return getModbusSimpleTypeName(dataType) || "float64";
+  return getModbusSimpleTypeName(dataType) ?? "";
 }
 
 /**

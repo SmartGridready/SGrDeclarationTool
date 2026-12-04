@@ -83,7 +83,7 @@ export function getDataTypeProductStringValue(dataType: DataTypeProduct): string
   if (isEnumDataTypeProduct(dataType)) return "enum";
   if (isBitmapDataTypeProduct(dataType)) return "bitmap";
   if (isJsonDataTypeProduct(dataType)) return "json";
-  return getSimpleTypeNameProduct(dataType) || "float64";
+  return getSimpleTypeNameProduct(dataType) ?? "";
 }
 
 /**

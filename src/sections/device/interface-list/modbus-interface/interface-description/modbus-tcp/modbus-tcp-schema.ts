@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ModbusTcp } from "@/models/product/modbus-types";
 import { ValidationResult, validateWithSchema } from "@/utils/validation-utils";
+import { unsignedIntParameterSchema } from "@/utils/xsd-schema-utils";
 
 /**
  * Modbus TCP validation schemas and validators
@@ -10,13 +11,17 @@ import { ValidationResult, validateWithSchema } from "@/utils/validation-utils";
 const IP_ADDRESS_PATTERN = /^(\d+\.\d+\.\d+\.\d+|\{\{.*\}\})$/;
 
 export const modbusTcpSchema = z.object({
-  port: z.string({ message: "Port is required" }).min(1, "Port cannot be empty"),
+  port: unsignedIntParameterSchema("Port"),
   address: z
     .string({ message: "IP address is required" })
     .min(1, "IP address cannot be empty")
     .regex(IP_ADDRESS_PATTERN, "Must be a valid IP address (e.g., 192.168.1.1) or variable (e.g., {{ip}})"),
-  slaveId: z.string({ message: "Slave ID is required" }).min(1, "Slave ID cannot be empty"),
-  timeout: z.string().optional(), // type="unsignedIntParameter" minOccurs="0" in XSD
+  slaveId: unsignedIntParameterSchema("Slave ID"),
+  // minOccurs="0" in XSD; "" may remain in documents saved by earlier versions and is not exported
+  timeout: z
+    .string()
+    .regex(/^(\{\{.+\}\}|\d+)?$/, "Timeout must be a non-negative integer or a variable (e.g. {{timeout}})")
+    .optional(),
 });
 
 // Type exports for TypeScript inference

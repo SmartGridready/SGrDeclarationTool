@@ -37,6 +37,7 @@ export function MessagingValueMappingForm({
           onAdd={() => actions.addValueMappingEntry()}
           onRemove={(index) => actions.removeValueMappingEntry(index)}
           emptyMessage="No value mappings added"
+          error={getError(`${fieldPathPrefix}.mapping`)}
           renderItem={(mapping, index) => (
             <FormGroup columns={2}>
               <InputField
@@ -47,7 +48,7 @@ export function MessagingValueMappingForm({
                 onChange={(value) => actions.updateValueMappingEntryGenericValue(index, value)}
                 placeholder="Enter generic value"
                 required={true}
-                error={getError(`${fieldPathPrefix}.valueMapping.mapping[${index}].genericValue`)}
+                error={getError(`${fieldPathPrefix}.mapping[${index}].genericValue`)}
               />
               <InputField
                 label="Device Value"
@@ -57,7 +58,7 @@ export function MessagingValueMappingForm({
                 onChange={(value) => actions.updateValueMappingEntryDeviceValue(index, value)}
                 placeholder="Enter device value"
                 required={true}
-                error={getError(`${fieldPathPrefix}.valueMapping.mapping[${index}].deviceValue`)}
+                error={getError(`${fieldPathPrefix}.mapping[${index}].deviceValue`)}
               />
             </FormGroup>
           )}

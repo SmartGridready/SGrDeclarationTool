@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { MessagingDataPointConfiguration } from "@/models/product/messaging-types";
-import { ValidationResult, validateWithSchema } from "@/utils/validation-utils";
+import { ValidationResult, choiceSchema, validateWithSchema } from "@/utils/validation-utils";
 import { responseQuerySchema } from "@/sections/shared/response-query/response-query-schema";
 import { messagingValueMappingSchema } from "@/sections/shared/messaging-value-mapping/messaging-value-mapping-schema";
 
@@ -9,12 +9,10 @@ import { messagingValueMappingSchema } from "@/sections/shared/messaging-value-m
  */
 
 // MessagingDataType schema (union of simple types)
-const messagingDataTypeSchema = z.union([
-  z.object({ number: z.object({}) }),
-  z.object({ string: z.object({}) }),
-  z.object({ JSON_array: z.object({}) }),
-  z.object({ JSON_object: z.object({}) }),
-]);
+const messagingDataTypeSchema = choiceSchema(
+  { number: z.object({}), string: z.object({}), JSON_array: z.object({}), JSON_object: z.object({}) },
+  "Messaging data type"
+);
 
 // PlaintextFilterType schema
 const plaintextFilterTypeSchema = z.object({
@@ -47,13 +45,16 @@ const jsonataFilterTypeSchema = z.object({
 
 // MessageFilter schema (union)
 // Note: XSD has typo "xpapathFilter" - we use correct name "xpathFilter"
-const messageFilterSchema = z.union([
-  z.object({ plaintextFilter: plaintextFilterTypeSchema }),
-  z.object({ jmespathFilter: jmespathFilterTypeSchema }),
-  z.object({ xpathFilter: xpathFilterTypeSchema }),
-  z.object({ regexFilter: regexFilterTypeSchema }),
-  z.object({ jsonataFilter: jsonataFilterTypeSchema }),
-]);
+const messageFilterSchema = choiceSchema(
+  {
+    plaintextFilter: plaintextFilterTypeSchema,
+    jmespathFilter: jmespathFilterTypeSchema,
+    xpathFilter: xpathFilterTypeSchema,
+    regexFilter: regexFilterTypeSchema,
+    jsonataFilter: jsonataFilterTypeSchema,
+  },
+  "Message filter"
+);
 
 // OutMessage schema
 export const outMessageSchema = z.object({

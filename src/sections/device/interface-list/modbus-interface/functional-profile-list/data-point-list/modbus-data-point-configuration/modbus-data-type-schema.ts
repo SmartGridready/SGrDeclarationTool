@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ModbusDataType } from "@/models";
-import { ValidationResult, validateWithSchema } from "@/utils/validation-utils";
+import { ValidationResult, choiceSchema, validateWithSchema } from "@/utils/validation-utils";
+import { hexBinarySchema } from "@/utils/xsd-schema-utils";
 
 /**
  * Modbus Data Type validation schemas
@@ -8,25 +9,28 @@ import { ValidationResult, validateWithSchema } from "@/utils/validation-utils";
  * This provides basic structure validation
  */
 
-// ModbusBoolean can be empty, or have trueValue, or have falseValue
-// Note: trueValue and falseValue are type="unsignedShort" in XSD (0-65535)
-const modbusBooleanSchema = z.union([
-  z.object({}), // Empty type
-  z.object({
-    trueValue: z
-      .number()
-      .int("True value must be an integer")
-      .min(0, "True value must be at least 0")
-      .max(65535, "True value cannot exceed 65535"),
-  }),
-  z.object({
-    falseValue: z
-      .number()
-      .int("False value must be an integer")
-      .min(0, "False value must be at least 0")
-      .max(65535, "False value cannot exceed 65535"),
-  }),
-]);
+// ModbusBoolean: empty, or the XSD choice trueValue | falseValue (type="unsignedShort", 0-65535)
+const unsignedShortSchema = (label: string) =>
+  z
+    .number()
+    .int(`${label} must be an integer`)
+    .min(0, `${label} must be at least 0`)
+    .max(65535, `${label} cannot exceed 65535`);
+
+const modbusBooleanSchema = z
+  .object({
+    trueValue: unsignedShortSchema("True value").optional(),
+    falseValue: unsignedShortSchema("False value").optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.trueValue !== undefined && value.falseValue !== undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["falseValue"],
+        message: "Only one of true value and false value can be set",
+      });
+    }
+  });
 
 // Enum schema (used in Modbus)
 // enumEntry has maxOccurs="unbounded" with no minOccurs (defaults to 1), so at least one entry is required
@@ -35,12 +39,12 @@ const enumSchema = z.object({
     .array(
       z.object({
         literal: z.string().min(1, "Literal is required"),
-        ordinal: z.number().int("Ordinal must be an integer"), // Required in EnumEntry (not optional like EnumEntryProductRecord)
+        ordinal: z.number({ message: "Ordinal is required" }).int("Ordinal must be an integer"), // Required in EnumEntry (not optional like EnumEntryProductRecord)
         description: z.string().optional(),
       })
     )
     .min(1, "At least one enum entry is required"),
-  hexMask: z.string().optional(),
+  hexMask: hexBinarySchema.optional(),
 });
 
 // Bitmap schema (used in Modbus - same as BitmapProduct)
@@ -50,30 +54,33 @@ const bitmapSchema = z.object({
     .array(
       z.object({
         literal: z.string().min(1, "Literal is required"),
-        hexMask: z.string().min(1, "Hex mask is required"),
+        hexMask: hexBinarySchema.min(1, "Hex mask is required"),
         description: z.string().optional(),
       })
     )
     .min(1, "At least one bitmap entry is required"),
 });
 
-export const modbusDataTypeSchema = z.union([
-  z.object({ boolean: modbusBooleanSchema }),
-  z.object({ int8: z.object({}) }),
-  z.object({ int16: z.object({}) }),
-  z.object({ int32: z.object({}) }),
-  z.object({ int64: z.object({}) }),
-  z.object({ int8U: z.object({}) }),
-  z.object({ int16U: z.object({}) }),
-  z.object({ int32U: z.object({}) }),
-  z.object({ int64U: z.object({}) }),
-  z.object({ float32: z.object({}) }),
-  z.object({ float64: z.object({}) }),
-  z.object({ dateTime: z.object({}) }),
-  z.object({ string: z.object({}) }),
-  z.object({ enum: enumSchema }),
-  z.object({ bitmap: bitmapSchema }),
-]);
+export const modbusDataTypeSchema = choiceSchema(
+  {
+    boolean: modbusBooleanSchema,
+    int8: z.object({}),
+    int16: z.object({}),
+    int32: z.object({}),
+    int64: z.object({}),
+    int8U: z.object({}),
+    int16U: z.object({}),
+    int32U: z.object({}),
+    int64U: z.object({}),
+    float32: z.object({}),
+    float64: z.object({}),
+    dateTime: z.object({}),
+    string: z.object({}),
+    enum: enumSchema,
+    bitmap: bitmapSchema,
+  },
+  "Modbus data type"
+);
 
 // Type exports for TypeScript inference
 export type ModbusDataTypeInput = z.input<typeof modbusDataTypeSchema>;

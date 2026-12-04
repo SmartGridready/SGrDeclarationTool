@@ -1,5 +1,11 @@
 import { ModbusInterfaceDescription, ModbusInterfaceSelection, BitOrder } from "@/models/product/modbus-types";
-import { getStringValue, getTypedValue, getFirstElement, setOptionalField, Xml2JsObject } from "@/utils/mapper-utils";
+import {
+  getStringValue,
+  getFirstElement,
+  setOptionalField,
+  Xml2JsObject,
+  getRequiredTypedValue,
+} from "@/utils/mapper-utils";
 import { mapModbusTcp } from "./modbus-tcp/modbus-tcp-mapper";
 import { mapModbusRtu } from "./modbus-rtu/modbus-rtu-mapper";
 import { mapMasterFunctionsSupportedList } from "./master-functions-supported-list/master-functions-supported-list-mapper";
@@ -13,13 +19,12 @@ export function mapModbusInterfaceDescription(descriptionXml: Xml2JsObject | und
   }
 
   const description: ModbusInterfaceDescription = {
-    modbusInterfaceSelection: getTypedValue<ModbusInterfaceSelection>(
+    modbusInterfaceSelection: getRequiredTypedValue<ModbusInterfaceSelection>(
       descriptionXml,
-      "modbusInterfaceSelection",
-      "RTU"
+      "modbusInterfaceSelection"
     ),
     firstRegisterAddressIsOne: getStringValue(descriptionXml, "firstRegisterAddressIsOne") === "true",
-    bitOrder: getTypedValue<BitOrder>(descriptionXml, "bitOrder", "BigEndian"),
+    bitOrder: getRequiredTypedValue<BitOrder>(descriptionXml, "bitOrder"),
   };
 
   // Map optional modbusTcp

@@ -4,6 +4,7 @@ import {
   createRestApiServiceCallSlice,
   RestApiServiceCallSlice,
 } from "@/sections/shared/rest-api-service-call/rest-api-service-call-slice";
+import { getConfigurationType } from "../rest-api-data-point-configuration-utils";
 
 /**
  * Slice interface for read service call operations (required in this config).
@@ -119,15 +120,7 @@ export function isReadWriteServiceCallConfig(
   restApiReadServiceCall: RestApiServiceCall;
   restApiWriteServiceCall?: RestApiServiceCall;
 } {
-  return (
-    config !== undefined &&
-    "restApiReadServiceCall" in config &&
-    !("restApiServiceCall" in config) &&
-    // Distinguish from write-read by checking if write is NOT the primary required field
-    // In read-write, read is required (always present), write is optional
-    // We check if restApiWriteServiceCall is optional (can be undefined)
-    true
-  );
+  return getConfigurationType(config) === "readWrite";
 }
 
 /**

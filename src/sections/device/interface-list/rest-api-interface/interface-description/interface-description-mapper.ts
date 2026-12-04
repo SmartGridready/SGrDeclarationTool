@@ -5,13 +5,13 @@ import {
 } from "@/models/product/rest-api-types";
 import { BooleanParameter } from "@/models/generic";
 import {
-  getTypedValue,
   getStringValue,
   getOptionalTypedValue,
   getOptionalStringValue,
   getFirstElement,
   setOptionalField,
   Xml2JsObject,
+  getRequiredTypedValue,
 } from "@/utils/mapper-utils";
 import { mapRestApiBasic } from "./rest-api-basic/rest-api-basic-mapper";
 import { mapRestApiBearer } from "./rest-api-bearer/rest-api-bearer-mapper";
@@ -25,10 +25,9 @@ export function mapRestApiInterfaceDescription(descriptionXml: Xml2JsObject | un
   }
 
   const description: RestApiInterfaceDescription = {
-    restApiInterfaceSelection: getTypedValue<RestApiInterfaceSelection>(
+    restApiInterfaceSelection: getRequiredTypedValue<RestApiInterfaceSelection>(
       descriptionXml,
-      "restApiInterfaceSelection",
-      "URI"
+      "restApiInterfaceSelection"
     ),
     restApiUri: getStringValue(descriptionXml, "restApiUri"),
   };

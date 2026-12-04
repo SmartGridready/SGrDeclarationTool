@@ -5,6 +5,7 @@ import {
   FunctionalProfileDataPoint,
 } from "@/models";
 import { ensureArray, removeArrayItem } from "@/utils/slice-utils";
+import { isJsonArray } from "./json-utils";
 
 export interface JsonSlice {
   setJsonDataType: (index: number, json: JSonOutputFunctionalProfile) => void;
@@ -103,7 +104,7 @@ export function createJsonSlice<TState>(
         if (dp && "json" in dp.dataPoint.dataType && dp.dataPoint.dataType.json.items) {
           const items = dp.dataPoint.dataType.json.items;
           const arrayItem = items[arrayItemIndex];
-          if (arrayItem && "name" in arrayItem && arrayItemIndex >= 0 && arrayItemIndex < items.length) {
+          if (arrayItem && isJsonArray(arrayItem) && arrayItemIndex >= 0 && arrayItemIndex < items.length) {
             const nestedItems = ensureArray(arrayItem.items, () => []);
             nestedItems.push(item);
             arrayItem.items = nestedItems;
@@ -119,7 +120,7 @@ export function createJsonSlice<TState>(
           const arrayItem = items[arrayItemIndex];
           if (
             arrayItem &&
-            "name" in arrayItem &&
+            isJsonArray(arrayItem) &&
             arrayItem.items &&
             nestedItemIndex >= 0 &&
             nestedItemIndex < arrayItem.items.length
@@ -139,7 +140,7 @@ export function createJsonSlice<TState>(
           const arrayItem = items[arrayItemIndex];
           if (
             arrayItem &&
-            "name" in arrayItem &&
+            isJsonArray(arrayItem) &&
             arrayItem.items &&
             nestedItemIndex >= 0 &&
             nestedItemIndex < arrayItem.items.length
@@ -157,7 +158,7 @@ export function createJsonSlice<TState>(
           const arrayItem = items[arrayItemIndex];
           if (
             arrayItem &&
-            "name" in arrayItem &&
+            isJsonArray(arrayItem) &&
             arrayItem.items &&
             nestedItemIndex >= 0 &&
             nestedItemIndex < arrayItem.items.length
@@ -184,7 +185,7 @@ export function createJsonSlice<TState>(
 
         for (let i = 0; i < path.length; i++) {
           const index = path[i];
-          if (currentItems && index >= 0 && index < currentItems.length && "name" in currentItems[index]) {
+          if (currentItems && index >= 0 && index < currentItems.length && isJsonArray(currentItems[index])) {
             const arrayItem = currentItems[index] as JSonArrayOutputFunctionalProfile;
             if (i === path.length - 1) {
               const targetItems = ensureArray(arrayItem.items, () => []);
@@ -211,7 +212,7 @@ export function createJsonSlice<TState>(
         let currentItems: (JSonArrayOutputFunctionalProfile | JSonElemFunctionalProfile)[] | undefined = jsonType.items;
 
         for (const index of parentPath) {
-          if (currentItems && index >= 0 && index < currentItems.length && "name" in currentItems[index]) {
+          if (currentItems && index >= 0 && index < currentItems.length && isJsonArray(currentItems[index])) {
             currentItems = (currentItems[index] as JSonArrayOutputFunctionalProfile).items;
           } else {
             return;
@@ -233,7 +234,7 @@ export function createJsonSlice<TState>(
 
         for (let i = 0; i < path.length - 1; i++) {
           const index = path[i];
-          if (currentItems && index >= 0 && index < currentItems.length && "name" in currentItems[index]) {
+          if (currentItems && index >= 0 && index < currentItems.length && isJsonArray(currentItems[index])) {
             currentItems = (currentItems[index] as JSonArrayOutputFunctionalProfile).items;
           } else {
             return;
@@ -256,7 +257,7 @@ export function createJsonSlice<TState>(
 
         for (let i = 0; i < path.length - 1; i++) {
           const index = path[i];
-          if (currentItems && index >= 0 && index < currentItems.length && "name" in currentItems[index]) {
+          if (currentItems && index >= 0 && index < currentItems.length && isJsonArray(currentItems[index])) {
             currentItems = (currentItems[index] as JSonArrayOutputFunctionalProfile).items;
           } else {
             return;

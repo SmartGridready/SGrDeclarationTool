@@ -10,6 +10,7 @@ import {
   getOptionalStringValue,
   getOptionalNumberValue,
   Xml2JsObject,
+  getRequiredTypedValue,
 } from "@/utils/mapper-utils";
 
 /**
@@ -44,9 +45,9 @@ export function mapDataPointDescription(descriptionXml: Xml2JsObject | undefined
 
   const description: DataPointDescription = {
     dataPointName: getStringValue(descriptionXml, "dataPointName"),
-    dataDirection: getStringValue(descriptionXml, "dataDirection") as DataPointDescription["dataDirection"],
+    dataDirection: getRequiredTypedValue<DataPointDescription["dataDirection"]>(descriptionXml, "dataDirection"),
     dataType: mapDataTypeProduct(getFirstElement(descriptionXml, "dataType")),
-    unit: getStringValue(descriptionXml, "unit") as DataPointDescription["unit"],
+    unit: getRequiredTypedValue<DataPointDescription["unit"]>(descriptionXml, "unit"),
   };
 
   // Map optional fields

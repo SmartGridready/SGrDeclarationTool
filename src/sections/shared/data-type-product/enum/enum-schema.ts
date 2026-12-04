@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { EnumMapProduct } from "@/models";
 import { ValidationResult, validateWithSchema } from "@/utils/validation-utils";
+import { hexBinarySchema } from "@/utils/xsd-schema-utils";
 
 /**
  * Enum Product validation schemas and validators
@@ -18,7 +19,7 @@ export const enumEntryProductRecordSchema = z.object({
 // enumEntry has maxOccurs="unbounded" with no minOccurs (defaults to 1), so at least one entry is required
 export const enumMapProductSchema = z.object({
   enumEntry: z.array(enumEntryProductRecordSchema).min(1, "At least one enum entry is required"),
-  hexMask: z.string().optional(),
+  hexMask: hexBinarySchema.optional(),
 });
 
 // Type exports for TypeScript inference

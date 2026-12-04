@@ -5,7 +5,12 @@ import { FormGroup } from "@/components/forms/form-group";
 import { InputField } from "@/components/forms/input-field";
 import { SelectField } from "@/components/forms/select-field";
 import { useDeviceValidation } from "@/hooks/use-validation";
-import { ModbusDataPointConfiguration, RegisterType, REGISTER_TYPE_VALUES } from "@/models/product/modbus-types";
+import {
+  ModbusAccessMode,
+  ModbusDataPointConfiguration,
+  RegisterType,
+  REGISTER_TYPE_VALUES,
+} from "@/models/product/modbus-types";
 import { createFormOptions } from "@/utils/form-options-utils";
 import {
   getModbusDataTypeStringValue,
@@ -30,6 +35,11 @@ interface ModbusDataPointConfigurationFormProps {
 
 const REGISTER_TYPE_OPTIONS = createFormOptions(REGISTER_TYPE_VALUES);
 
+const ACCESS_MODE_OPTIONS: { value: ModbusAccessMode; label: string }[] = [
+  { value: "common", label: "Same for read and write" },
+  { value: "readWrite", label: "Separate read and write" },
+];
+
 export function ModbusDataPointConfigurationForm({
   functionalProfileIndex,
   dataPointIndex,
@@ -41,6 +51,39 @@ export function ModbusDataPointConfigurationForm({
 
   const isAdded = !!configuration;
   const modbusDataType = configuration?.modbusDataType;
+
+  // Fields of the XSD choices `address | (readAddress, writeAddress)` and
+  // `registerType | (readRegisterType, writeRegisterType)`
+  const renderAddressField = (label: string, name: string, value: number, onChange: (value: number) => void) => (
+    <InputField
+      label={label}
+      name={`${fieldPathPrefix}-${name}`}
+      type="number"
+      value={value?.toString() ?? ""}
+      onChange={(input) => onChange(input ? parseInt(input, 10) : 0)}
+      placeholder="Enter register address"
+      required={true}
+      error={getError(`${fieldPathPrefix}.${name}`)}
+    />
+  );
+
+  const renderRegisterTypeField = (
+    label: string,
+    name: string,
+    value: RegisterType,
+    onChange: (value: RegisterType) => void
+  ) => (
+    <SelectField
+      label={label}
+      name={`${fieldPathPrefix}-${name}`}
+      options={REGISTER_TYPE_OPTIONS}
+      value={value ?? ""}
+      onChange={(input) => onChange(input as RegisterType)}
+      placeholder="Select register type"
+      required={true}
+      error={getError(`${fieldPathPrefix}.${name}`)}
+    />
+  );
 
   const handleAdd = () => {
     actions.addModbusDataPointConfiguration(functionalProfileIndex, dataPointIndex);
@@ -103,33 +146,6 @@ export function ModbusDataPointConfigurationForm({
           error={getError(`${fieldPathPrefix}.modbusDataType`)}
         />
         <InputField
-          label="Address"
-          name={`${fieldPathPrefix}-address`}
-          type="number"
-          value={configuration.address?.toString() || ""}
-          onChange={(value) =>
-            actions.updateAddress(functionalProfileIndex, dataPointIndex, value ? parseInt(value, 10) : 0)
-          }
-          placeholder="Enter register address"
-          required={true}
-          error={getError(`${fieldPathPrefix}.address`)}
-        />
-      </FormGroup>
-
-      <FormGroup columns={2}>
-        <SelectField
-          label="Register Type"
-          name={`${fieldPathPrefix}-registerType`}
-          options={REGISTER_TYPE_OPTIONS}
-          value={configuration.registerType || ""}
-          onChange={(value) =>
-            actions.updateRegisterType(functionalProfileIndex, dataPointIndex, value as RegisterType)
-          }
-          placeholder="Select register type"
-          required={true}
-          error={getError(`${fieldPathPrefix}.registerType`)}
-        />
-        <InputField
           label="Number of Registers"
           name={`${fieldPathPrefix}-numberOfRegisters`}
           type="number"
@@ -141,6 +157,66 @@ export function ModbusDataPointConfigurationForm({
           required={true}
           error={getError(`${fieldPathPrefix}.numberOfRegisters`)}
         />
+      </FormGroup>
+
+      <FormGroup columns={3}>
+        <SelectField
+          label="Address Mode"
+          name={`${fieldPathPrefix}-addressMode`}
+          options={ACCESS_MODE_OPTIONS}
+          value={"address" in configuration ? "common" : "readWrite"}
+          onChange={(value) =>
+            actions.setAddressMode(functionalProfileIndex, dataPointIndex, value as ModbusAccessMode)
+          }
+          required={true}
+        />
+        {"address" in configuration ? (
+          renderAddressField("Address", "address", configuration.address, (value) =>
+            actions.updateAddress(functionalProfileIndex, dataPointIndex, value)
+          )
+        ) : (
+          <>
+            {renderAddressField("Read Address", "readAddress", configuration.readAddress, (value) =>
+              actions.updateReadAddress(functionalProfileIndex, dataPointIndex, value)
+            )}
+            {renderAddressField("Write Address", "writeAddress", configuration.writeAddress, (value) =>
+              actions.updateWriteAddress(functionalProfileIndex, dataPointIndex, value)
+            )}
+          </>
+        )}
+      </FormGroup>
+
+      <FormGroup columns={3}>
+        <SelectField
+          label="Register Type Mode"
+          name={`${fieldPathPrefix}-registerTypeMode`}
+          options={ACCESS_MODE_OPTIONS}
+          value={"registerType" in configuration ? "common" : "readWrite"}
+          onChange={(value) =>
+            actions.setRegisterTypeMode(functionalProfileIndex, dataPointIndex, value as ModbusAccessMode)
+          }
+          required={true}
+        />
+        {"registerType" in configuration ? (
+          renderRegisterTypeField("Register Type", "registerType", configuration.registerType, (value) =>
+            actions.updateRegisterType(functionalProfileIndex, dataPointIndex, value)
+          )
+        ) : (
+          <>
+            {renderRegisterTypeField(
+              "Read Register Type",
+              "readRegisterType",
+              configuration.readRegisterType,
+              (value) => actions.updateReadRegisterType(functionalProfileIndex, dataPointIndex, value)
+            )}
+            {renderRegisterTypeField(
+              "Write Register Type",
+              "writeRegisterType",
+              configuration.writeRegisterType,
+              (value) => actions.updateWriteRegisterType(functionalProfileIndex, dataPointIndex, value)
+            )}
+          </>
+        )}
       </FormGroup>
 
       <InputField

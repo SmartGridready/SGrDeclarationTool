@@ -32,6 +32,7 @@ export function RequestFormForm({ serviceCall, actions, fieldPathPrefix, getErro
           onAdd={() => actions.addRequestFormParameter()}
           onRemove={(index) => actions.removeRequestFormParameter(index)}
           emptyMessage="No form parameters added"
+          error={getError(`${fieldPathPrefix}.requestForm.parameter`)}
           renderItem={(param, index) => (
             <FormGroup columns={2}>
               <InputField
